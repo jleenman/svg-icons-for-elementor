@@ -1,0 +1,42 @@
+name: Bug report
+description: Report a reproducible problem with SVG Icons for Elementor.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the exact steps in Elementor or WordPress.
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: WordPress, Elementor, PHP, plugin version, browser.
+    validations:
+      required: true
+  - type: textarea
+    id: debug
+    attributes:
+      label: Debug log
+      description: Paste relevant WP_DEBUG lines starting with [SVG Icons for Elementor].
+      render: text

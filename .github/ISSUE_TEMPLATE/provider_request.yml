@@ -1,0 +1,29 @@
+name: Provider request
+description: Request a new SVG icon provider.
+title: "[Provider]: "
+labels: ["provider"]
+body:
+  - type: input
+    id: provider
+    attributes:
+      label: Provider name
+      placeholder: Heroicons, Tabler, Phosphor, Remix, Carbon, Fluent, Feather, Radix
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License
+      description: Link to the provider license if known.
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Elementor use case
+      description: Why should this provider be bundled?
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Technical notes
+      description: Stroke/fill model, variants, package size, update cadence, or known constraints.

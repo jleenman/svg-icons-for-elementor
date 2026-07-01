@@ -1,0 +1,65 @@
+name: Provider Updates
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  lucide:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Update Lucide package
+        run: npm update lucide-static
+
+      - name: Rebuild manifests and ZIP
+        run: npm run ci
+
+      - name: WordPress Coding Standards
+        run: composer run phpcs
+        env:
+          COMPOSER_ROOT_VERSION: 0.1.5
+
+      - name: PHP Compatibility
+        run: composer run phpcompat
+        env:
+          COMPOSER_ROOT_VERSION: 0.1.5
+
+      - name: Create provider update pull request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: automation/lucide-provider-update
+          delete-branch: true
+          title: 'chore: update Lucide provider data'
+          commit-message: 'chore: update Lucide provider data'
+          body: |
+            Automated provider maintenance.
+
+            This pull request updates `lucide-static`, regenerates provider manifests, runs tests, and builds the plugin ZIP.
+
+            WordPress.org publication is never automatic. Review, merge, and tag a release manually.

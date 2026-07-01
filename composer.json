@@ -1,0 +1,37 @@
+{
+  "name": "vassal/svg-icons-for-elementor",
+  "description": "Provider-based SVG icon platform for Elementor, starting with Lucide.",
+  "homepage": "https://www.vassal.nl",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "authors": [
+    {
+      "name": "Jonathan Leenman",
+      "homepage": "https://www.vassal.nl"
+    }
+  ],
+  "require": {
+    "php": ">=8.1"
+  },
+  "require-dev": {
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+    "phpcompatibility/phpcompatibility-wp": "^2.1",
+    "wp-coding-standards/wpcs": "^3.1"
+  },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    }
+  },
+  "autoload": {
+    "psr-4": {
+      "SvgIconsForElementor\\": "includes/"
+    }
+  },
+  "scripts": {
+    "lint": "php tools/php-lint.php",
+    "phpcs": "phpcs --standard=phpcs.xml.dist",
+    "phpcompat": "phpcs --standard=PHPCompatibilityWP --runtime-set testVersion 8.1- --extensions=php svg-icons-for-elementor.php includes",
+    "test": "php tests/renderer-test.php"
+  }
+}

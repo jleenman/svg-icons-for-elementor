@@ -1,0 +1,42 @@
+# Changelog
+
+## 0.1.5
+
+- Rebrands the plugin to **SVG Icons for Elementor** with slug `svg-icons-for-elementor`.
+- Adds provider-based architecture with `IconProviderInterface`, `IconRendererInterface`, `ProviderRegistry`, `ElementorIconLibraryRegistrar`, `SvgRenderer`, `SvgSanitizer`, `LucideProvider`, and `LucideRenderer`.
+- Keeps Lucide as the first bundled provider while preserving Elementor's `library: lucide` icon values.
+- Moves Lucide style controls into the standard Icon widget's **Style > Icon** section.
+- Replaces the previous stroke-width select with a native Elementor slider and numeric input.
+- Supports stroke width values from `0.25px` to `4px` in `0.25px` steps.
+- Adds an **Absolute stroke width** switcher that applies `vector-effect: non-scaling-stroke` to Lucide SVG output.
+
+## 0.1.4
+
+- Fixes initial server/frontend Lucide SVG rendering being affected by preview CSS masks.
+- Scopes generated preview masks to `<i class="lucide-*">` elements so inline SVG never becomes a filled silhouette.
+- Adds outline-safe inline SVG styles for `fill: none`, `stroke: currentColor`, round caps, round joins, and CSS-variable stroke width.
+- Adds `Icon_Renderer_Interface` as a renderer boundary for future SVG icon providers.
+- Adds a Stroke Width control for Elementor's standard Icon widget using `--lucide-stroke-width`.
+- Expands WP_DEBUG diagnostics with SVG attribute summaries and sanitizer before/after data.
+
+## 0.1.2
+
+- Fixes Lucide picker previews showing solid blocks by moving mask/background styles to specific known icon classes only.
+- Expands Elementor icon value normalization for `droplet`, `lucide-droplet`, and `lucide lucide-droplet`.
+- Updates plugin metadata to Jonathan Leenman / Vassal.
+- Adds clearer WP_DEBUG render diagnostics for stored values, library keys, icon keys, preview assets, and frontend rendering.
+
+## 0.1.1
+
+- Fixes Elementor render callback output by returning SVG instead of echoing inside the callback.
+- Registers Lucide through Elementor's native icon library filter for better placement, with additional tab fallback.
+- Adds WP_DEBUG guarded diagnostics for tab registration and SVG render decisions.
+- Adds generated editor CSS masks for library navigation and picker previews.
+- Adds lightweight frontend/editor CSS for inline SVG sizing.
+
+## 0.1.0
+
+- Initial release.
+- Adds a local Lucide icon library tab for Elementor.
+- Generates PHP and JSON manifests from `lucide-static`.
+- Adds a safe SVG renderer for known Lucide icon keys.

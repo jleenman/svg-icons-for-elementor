@@ -1,0 +1,50 @@
+name: Release Build
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build and verify
+        run: npm run ci
+
+      - name: WordPress Coding Standards
+        run: composer run phpcs
+        env:
+          COMPOSER_ROOT_VERSION: 0.1.5
+
+      - name: PHP Compatibility
+        run: composer run phpcompat
+        env:
+          COMPOSER_ROOT_VERSION: 0.1.5
+
+      - name: Upload release ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: svg-icons-for-elementor
+          path: dist/svg-icons-for-elementor.zip

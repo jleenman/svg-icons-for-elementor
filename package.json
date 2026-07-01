@@ -1,0 +1,19 @@
+{
+  "name": "svg-icons-for-elementor",
+  "version": "0.1.5",
+  "private": true,
+  "description": "Provider-based SVG icon platform for Elementor, starting with Lucide.",
+  "scripts": {
+    "build": "node tools/generate-icons.mjs",
+    "lint:php": "php tools/php-lint.php",
+    "test": "php tests/renderer-test.php",
+    "zip": "node tools/build-zip.mjs",
+    "ci": "npm run build && npm run lint:php && npm run test && npm run zip"
+  },
+  "devDependencies": {
+    "lucide-static": "^0.468.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

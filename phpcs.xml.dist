@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<ruleset name="SVG Icons for Elementor">
+	<description>Runtime WordPress Coding Standards checks for SVG Icons for Elementor.</description>
+
+	<file>svg-icons-for-elementor.php</file>
+	<file>includes</file>
+
+	<arg name="extensions" value="php"/>
+
+	<rule ref="WordPress-Core">
+		<exclude name="WordPress.Files.FileName.NotHyphenatedLowercase"/>
+		<exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+	</rule>
+	<rule ref="WordPress.Security">
+		<exclude name="WordPress.Files.FileName.NotHyphenatedLowercase"/>
+		<exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+	</rule>
+
+	<!-- The plugin uses a PSR-4 autoloader and namespace-oriented file layout. -->
+
+	<!-- WP_DEBUG-gated logging is intentional for Elementor render diagnostics. -->
+	<exclude name="WordPress.PHP.DevelopmentFunctions.error_log_error_log"/>
+</ruleset>

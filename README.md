@@ -1,0 +1,181 @@
+# SVG Icons for Elementor
+
+The native SVG icon toolkit for Elementor.
+
+SVG Icons for Elementor brings modern SVG icon libraries into Elementor's native Icon Picker. The first bundled library is **Lucide**, generated from the official `lucide-static` package and rendered as safe inline SVG.
+
+Plugin by [Jonathan Leenman](https://www.linkedin.com/in/jonathan-leenman-9616116/) at [Vassal](https://www.vassal.nl).
+
+## Positioning
+
+This is not another icon pack or icon-font wrapper. It is a native SVG icon toolkit for Elementor:
+
+- native Elementor Icon Picker integration;
+- inline SVG rendering;
+- no icon fonts;
+- no CDN runtime;
+- `currentColor` support;
+- Elementor color and size compatibility;
+- Lucide stroke width controls;
+- absolute stroke width support;
+- provider engine under the hood for future icon libraries.
+
+## Requirements
+
+- PHP 8.1 or newer
+- WordPress 6.5 or newer
+- Elementor 3.20 or newer
+- Elementor Pro is supported but not required
+- Node.js 20 or newer for development/builds
+
+The plugin makes no remote runtime requests and does not load icons from a CDN.
+
+## Installation
+
+```bash
+npm install
+npm run build
+npm run zip
+```
+
+Upload `dist/svg-icons-for-elementor.zip` through **Plugins > Add New > Upload Plugin** and activate **SVG Icons for Elementor**.
+
+Open **Settings > SVG Icons** to verify plugin status, available libraries, Lucide version, icon count, and Elementor status.
+
+## Usage In Elementor
+
+1. Open a page in the Elementor editor.
+2. Add or edit a widget that uses Elementor's Icon control, such as Icon, Button, or Icon Box.
+3. Open the Icon Library.
+4. Select the **Lucide** tab.
+5. Search for names such as `arrow-right`, `database`, or `sparkles`.
+
+Selected Lucide icons use Elementor's normal icon-control value format:
+
+```json
+{
+  "value": "lucide-arrow-right",
+  "library": "lucide"
+}
+```
+
+## Architecture
+
+Users see SVG icon libraries in Elementor. Internally, the plugin uses a provider engine so future icon libraries can be added without rewriting the Elementor integration:
+
+- `IconProviderInterface` describes an icon provider.
+- `IconRendererInterface` describes renderer behavior.
+- `ProviderRegistry` stores available providers.
+- `ElementorIconLibraryRegistrar` registers provider tabs and render callbacks with Elementor.
+- `SvgRenderer` provides shared safe SVG rendering behavior.
+- `SvgSanitizer` sanitizes bundled SVG markup.
+- `LucideProvider` and `LucideRenderer` implement the first provider.
+
+Future libraries can be added without changing Elementor rendering code. See [docs/provider-development.md](docs/provider-development.md).
+
+## Rendering Model
+
+Security and output rules:
+
+- only keys present in a generated provider manifest can render;
+- arbitrary SVG or HTML from user input is never rendered;
+- manifest SVG is sanitized before output;
+- Lucide SVG uses `stroke="currentColor"`;
+- Lucide SVG keeps `fill="none"`, `stroke-linecap="round"`, and `stroke-linejoin="round"`;
+- width and height attributes are removed so Elementor/CSS sizing can control size;
+- inline outline-safe styles protect first render from theme CSS that fills generic `svg` or `path` elements;
+- stroke width defaults to `2`;
+- Lucide stroke width can be controlled through `--svg-icons-lucide-stroke-width` with `--lucide-stroke-width` kept as a compatibility fallback;
+- icons default to `aria-hidden="true"`;
+- explicit labels are escaped and rendered as `role="img" aria-label="..."`.
+
+## Lucide Style Controls
+
+For Elementor's standard Icon widget, Lucide-specific controls are added under **Style > Icon** when a Lucide icon is selected.
+
+### Stroke width
+
+Native Elementor slider with numeric input:
+
+- Default: `2px`
+- Minimum: `0.25px`
+- Maximum: `4px`
+- Step: `0.25px`
+
+The control writes:
+
+```css
+--svg-icons-lucide-stroke-width: 3px;
+```
+
+### Absolute stroke width
+
+Native Elementor switcher with `Uit` and `Aan` labels. When enabled, it applies:
+
+```css
+vector-effect: non-scaling-stroke;
+```
+
+to the Lucide SVG and child shapes.
+
+Elementor conditional controls currently target `selected_icon[library] = lucide`. If a future Elementor release changes nested icon-control conditions, these controls may appear more broadly, but their CSS selectors only target `.svg-icons-provider-lucide` and do not affect Font Awesome or other libraries.
+
+## Development
+
+```bash
+npm install
+composer install
+npm run build
+npm run lint:php
+npm run test
+composer test
+```
+
+Optional standards checks after `composer install`:
+
+```bash
+composer phpcs
+composer phpcompat
+```
+
+## Build
+
+```bash
+npm run build
+npm run zip
+```
+
+The ZIP contains only production files in a `svg-icons-for-elementor/` folder. It excludes `node_modules`, `vendor`, tests, tools, workflows, docs, and local build caches.
+
+Generated Lucide files:
+
+- `build/lucide-icons.php` for secure PHP rendering;
+- `build/lucide-icons.json` for Elementor Icon Picker search data;
+- `build/lucide-icons.css` for editor icon previews using local CSS masks.
+
+## Debugging SVG Icon Rendering
+
+Enable WordPress debug logging:
+
+```php
+define( 'WP_DEBUG', true );
+define( 'WP_DEBUG_LOG', true );
+```
+
+Then select an icon in Elementor, save, and check `wp-content/debug.log` for lines starting with:
+
+```text
+[SVG Icons for Elementor]
+```
+
+The log context includes Elementor's stored icon `value`, `library`, normalized `icon_key`, selected render attributes, provider key, render context, sanitizer diagnostics, and the skip reason when output is empty.
+
+## Release
+
+Release builds are tag-based. WordPress.org publication is intentionally manual and review-based.
+
+## License
+
+GPL-2.0-or-later.
+
+Lucide icon assets are provided by the Lucide project through `lucide-static` and remain subject to the upstream ISC license. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

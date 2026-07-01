@@ -1,0 +1,49 @@
+# Roadmap
+
+SVG Icons for Elementor is the native SVG icon toolkit for Elementor. This public roadmap focuses on user-facing improvements planned for the open plugin.
+
+## v1.0 - Lucide
+
+- Ship Lucide as the first bundled SVG icon library.
+- Keep native Elementor Icon Picker integration.
+- Render safe inline SVG with `currentColor`.
+- Support stroke width and absolute stroke width for compatible outline icons.
+- Keep runtime assets local with no CDN dependency.
+
+## v1.1 - Heroicons
+
+- Add Heroicons as an additional SVG icon library.
+- Evaluate outline and solid variants in Elementor's picker experience.
+
+## v1.2 - Tabler
+
+- Add Tabler icons.
+- Reuse compatible outline styling controls where appropriate.
+- Monitor editor preview and manifest size.
+
+## v1.3 - Phosphor
+
+- Add Phosphor icons.
+- Evaluate style and weight variants.
+
+## v1.4 - Carbon
+
+- Add Carbon icons.
+- Review filled icon behavior and search naming.
+
+## v1.5 - Fluent
+
+- Add Fluent icons.
+- Evaluate regular and filled variants.
+- Add lazy-loading safeguards if package size requires it.
+
+## Later
+
+- Icon aliases.
+- Icon categories.
+- Recent icons.
+- Favorites.
+- Additional performance optimizations.
+- Safer provider update automation.
+
+Roadmap order may change based on Elementor compatibility, provider licensing, package size, and maintenance cost.
