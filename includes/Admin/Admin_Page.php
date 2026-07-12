@@ -35,12 +35,14 @@ final class Admin_Page {
 			wp_die( esc_html__( 'You do not have permission to access this page.', 'svg-icons-for-elementor' ) );
 		}
 
-		$elementor_active = did_action( 'elementor/loaded' ) || defined( 'ELEMENTOR_VERSION' );
-		$lucide           = $this->providers->get( 'lucide' );
+		$elementor_active  = did_action( 'elementor/loaded' ) || defined( 'ELEMENTOR_VERSION' );
+		$lucide            = $this->providers->get( 'lucide' );
+		$heroicons_outline = $this->providers->get( 'heroicons-outline' );
+		$heroicons_solid   = $this->providers->get( 'heroicons-solid' );
 		?>
 		<div class="wrap">
 			<h1><?php echo esc_html__( 'SVG Icons for Elementor', 'svg-icons-for-elementor' ); ?></h1>
-			<p><?php echo esc_html__( 'The native SVG icon platform for Elementor. Lucide is bundled as the first provider.', 'svg-icons-for-elementor' ); ?></p>
+			<p><?php echo esc_html__( 'The native SVG icon toolkit for Elementor. Lucide and Heroicons are bundled locally.', 'svg-icons-for-elementor' ); ?></p>
 
 			<table class="widefat striped" style="max-width: 760px;">
 				<tbody>
@@ -59,6 +61,18 @@ final class Admin_Page {
 					<tr>
 						<th scope="row"><?php echo esc_html__( 'Lucide version', 'svg-icons-for-elementor' ); ?></th>
 						<td><?php echo esc_html( null === $lucide ? 'unknown' : $lucide->get_version() ); ?></td>
+					</tr>
+					<tr>
+						<th scope="row"><?php echo esc_html__( 'Heroicons Outline icons', 'svg-icons-for-elementor' ); ?></th>
+						<td><?php echo esc_html( null === $heroicons_outline ? '0' : (string) $heroicons_outline->get_icon_count() ); ?></td>
+					</tr>
+					<tr>
+						<th scope="row"><?php echo esc_html__( 'Heroicons Solid icons', 'svg-icons-for-elementor' ); ?></th>
+						<td><?php echo esc_html( null === $heroicons_solid ? '0' : (string) $heroicons_solid->get_icon_count() ); ?></td>
+					</tr>
+					<tr>
+						<th scope="row"><?php echo esc_html__( 'Heroicons version', 'svg-icons-for-elementor' ); ?></th>
+						<td><?php echo esc_html( null === $heroicons_outline ? 'unknown' : $heroicons_outline->get_version() ); ?></td>
 					</tr>
 					<tr>
 						<th scope="row"><?php echo esc_html__( 'Elementor status', 'svg-icons-for-elementor' ); ?></th>
@@ -83,8 +97,8 @@ final class Admin_Page {
 			<ol>
 				<li><?php echo esc_html__( 'Open an Elementor page in the editor.', 'svg-icons-for-elementor' ); ?></li>
 				<li><?php echo esc_html__( 'Use a widget with an Icon control, such as Icon, Button, or Icon Box.', 'svg-icons-for-elementor' ); ?></li>
-				<li><?php echo esc_html__( 'Open the Icon Library and choose the Lucide provider tab.', 'svg-icons-for-elementor' ); ?></li>
-				<li><?php echo esc_html__( 'Search for an icon name such as arrow-right, database, or sparkles.', 'svg-icons-for-elementor' ); ?></li>
+				<li><?php echo esc_html__( 'Open the Icon Library and choose the Lucide, Heroicons Outline, or Heroicons Solid tab.', 'svg-icons-for-elementor' ); ?></li>
+				<li><?php echo esc_html__( 'Search for an icon name such as arrow-right, academic-cap, database, or sparkles.', 'svg-icons-for-elementor' ); ?></li>
 			</ol>
 		</div>
 		<?php

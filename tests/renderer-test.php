@@ -12,10 +12,17 @@ require dirname( __DIR__ ) . '/includes/Svg/SvgSanitizer.php';
 require dirname( __DIR__ ) . '/includes/Svg/SvgRenderer.php';
 require dirname( __DIR__ ) . '/includes/Providers/Lucide/LucideRenderer.php';
 require dirname( __DIR__ ) . '/includes/Providers/Lucide/LucideProvider.php';
+require dirname( __DIR__ ) . '/includes/Providers/Heroicons/HeroiconsRenderer.php';
+require dirname( __DIR__ ) . '/includes/Providers/Heroicons/HeroiconsProvider.php';
+require dirname( __DIR__ ) . '/includes/Providers/Heroicons/HeroiconsOutlineProvider.php';
+require dirname( __DIR__ ) . '/includes/Providers/Heroicons/HeroiconsSolidProvider.php';
 require dirname( __DIR__ ) . '/includes/Registry/ProviderRegistry.php';
 require dirname( __DIR__ ) . '/includes/Elementor/ElementorIconLibraryRegistrar.php';
 
 use SvgIconsForElementor\Elementor\ElementorIconLibraryRegistrar;
+use SvgIconsForElementor\Providers\Heroicons\HeroiconsOutlineProvider;
+use SvgIconsForElementor\Providers\Heroicons\HeroiconsRenderer;
+use SvgIconsForElementor\Providers\Heroicons\HeroiconsSolidProvider;
 use SvgIconsForElementor\Providers\Lucide\LucideProvider;
 use SvgIconsForElementor\Providers\Lucide\LucideRenderer;
 use SvgIconsForElementor\Registry\ProviderRegistry;
@@ -113,6 +120,64 @@ $preview_css = file_get_contents( dirname( __DIR__ ) . '/build/lucide-icons.css'
 assert_true( false !== $preview_css, 'Generated preview CSS is readable.' );
 assert_true( str_contains( $preview_css, 'i.lucide-droplet {' ), 'Preview CSS targets icon picker i elements.' );
 assert_true( ! str_contains( $preview_css, "\n.lucide-droplet {" ), 'Preview CSS does not globally mask SVG elements.' );
+
+$heroicons_outline_manifest = array(
+	'version' => '0.0.0-test',
+	'icons'   => array(
+		'academic-cap' => array(
+			'name' => 'academic-cap',
+			'svg'  => '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12h16"/></svg>',
+		),
+	),
+);
+$heroicons_solid_manifest   = array(
+	'version' => '0.0.0-test',
+	'icons'   => array(
+		'academic-cap' => array(
+			'name' => 'academic-cap',
+			'svg'  => '<svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M4 12h16"/></svg>',
+		),
+	),
+);
+$heroicons_outline_renderer = new HeroiconsRenderer( $heroicons_outline_manifest, 'outline' );
+$heroicons_solid_renderer   = new HeroiconsRenderer( $heroicons_solid_manifest, 'solid' );
+
+$heroicons_outline_output = $heroicons_outline_renderer->render( 'heroicons-outline-academic-cap' );
+assert_true( str_contains( $heroicons_outline_output, 'svg-icons-provider-heroicons-outline' ), 'Heroicons outline output includes its provider class.' );
+assert_true( str_contains( $heroicons_outline_output, 'stroke="currentColor"' ), 'Heroicons outline output keeps currentColor stroke.' );
+assert_true( str_contains( $heroicons_outline_output, 'fill="none"' ), 'Heroicons outline output keeps no fill.' );
+
+$heroicons_solid_output = $heroicons_solid_renderer->render( 'heroicons-solid-academic-cap' );
+assert_true( str_contains( $heroicons_solid_output, 'svg-icons-provider-heroicons-solid' ), 'Heroicons solid output includes its provider class.' );
+assert_true( str_contains( $heroicons_solid_output, 'fill="currentColor"' ), 'Heroicons solid output keeps currentColor fill.' );
+assert_true( str_contains( $heroicons_solid_output, 'style="fill: currentColor;"' ), 'Heroicons solid output has fill-safe inline styles.' );
+assert_true( ! str_contains( $heroicons_solid_output, 'stroke-width: var(' ), 'Heroicons solid output does not apply outline stroke styles.' );
+assert_same( '', $heroicons_solid_renderer->render( '<svg onload=alert(1)>' ), 'Heroicons does not render user supplied SVG keys.' );
+
+$generated_heroicons_outline_manifest = require dirname( __DIR__ ) . '/build/heroicons-outline-icons.php';
+$generated_heroicons_solid_manifest   = require dirname( __DIR__ ) . '/build/heroicons-solid-icons.php';
+assert_true( isset( $generated_heroicons_outline_manifest['icons']['academic-cap'] ), 'Heroicons outline manifest includes academic-cap.' );
+assert_true( isset( $generated_heroicons_solid_manifest['icons']['academic-cap'] ), 'Heroicons solid manifest includes academic-cap.' );
+assert_true( str_contains( $generated_heroicons_outline_manifest['icons']['academic-cap']['svg'], 'stroke="currentColor"' ), 'Heroicons outline manifest uses currentColor stroke.' );
+assert_true( str_contains( $generated_heroicons_solid_manifest['icons']['academic-cap']['svg'], 'fill="currentColor"' ), 'Heroicons solid manifest uses currentColor fill.' );
+
+$registry->register( new HeroiconsOutlineProvider() );
+$registry->register( new HeroiconsSolidProvider() );
+assert_true( null !== $registry->get( 'heroicons-outline' ), 'Registry resolves the Heroicons outline provider.' );
+assert_true( null !== $registry->get( 'heroicons-solid' ), 'Registry resolves the Heroicons solid provider.' );
+
+$heroicons_callback_output = $manager->render_elementor_icon(
+	array(
+		'value'   => 'heroicons-solid-academic-cap',
+		'library' => 'heroicons-solid',
+	)
+);
+assert_true( str_contains( $heroicons_callback_output, 'svg-icons-provider-heroicons-solid' ), 'Elementor value format resolves Heroicons solid icons.' );
+
+$heroicons_preview_css = file_get_contents( dirname( __DIR__ ) . '/build/heroicons-solid-icons.css' );
+assert_true( false !== $heroicons_preview_css, 'Heroicons preview CSS is readable.' );
+assert_true( str_contains( $heroicons_preview_css, 'i.heroicons-solid-academic-cap {' ), 'Heroicons preview CSS targets known picker classes.' );
+assert_true( ! str_contains( $heroicons_preview_css, "\n.heroicons-solid-academic-cap {" ), 'Heroicons preview CSS does not globally mask SVG elements.' );
 
 function assert_true( bool $condition, string $message ): void {
 	if ( ! $condition ) {

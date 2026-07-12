@@ -8,7 +8,7 @@ Stable tag: 0.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-The native SVG icon toolkit for Elementor. Adds modern inline SVG icon libraries to Elementor's Icon Picker, starting with Lucide.
+The native SVG icon toolkit for Elementor. Adds modern inline SVG icon libraries to Elementor's Icon Picker, including Lucide and Heroicons.
 
 == Description ==
 
@@ -19,6 +19,7 @@ This is not another icon font pack. The plugin renders known bundled icons as sa
 Current provider:
 
 * Lucide, generated locally from lucide-static.
+* Heroicons Outline and Heroicons Solid, generated locally from @heroicons/react.
 
 Features:
 
@@ -59,7 +60,7 @@ No. Renderers only render keys that exist in generated provider manifests.
 
 = Which icon providers are included? =
 
-The first bundled provider is Lucide. The architecture is designed for future providers such as Heroicons, Tabler, Phosphor, Remix, Carbon, Fluent, Feather, and Radix.
+Bundled providers are Lucide plus Heroicons Outline and Heroicons Solid. The architecture is designed for future providers such as Tabler, Phosphor, Remix, Carbon, Fluent, Feather, and Radix.
 
 = How do I change Lucide stroke width? =
 

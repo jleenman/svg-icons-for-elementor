@@ -1,8 +1,10 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
+const require = createRequire(import.meta.url);
 const packageJson = JSON.parse(await readFile(join(root, 'node_modules/lucide-static/package.json'), 'utf8'));
 const iconsDir = join(root, 'node_modules/lucide-static/icons');
 const buildDir = join(root, 'build');
@@ -25,6 +27,7 @@ function phpString(value) {
 function cssDataUrl(svg) {
   const maskSvg = svg
     .replace(/stroke="currentColor"/g, 'stroke="black"')
+    .replace(/fill="currentColor"/g, 'fill="black"')
     .replace(/"/g, "'");
 
   return `url("data:image/svg+xml,${encodeURIComponent(maskSvg)}")`;
@@ -123,4 +126,134 @@ for (const name of Object.keys(icons)) {
 
 await writeFile(join(buildDir, 'lucide-icons.css'), `${cssLines.join('\n')}\n`, 'utf8');
 
+const heroiconsPackage = JSON.parse(await readFile(join(root, 'node_modules/@heroicons/react/package.json'), 'utf8'));
+const heroiconsAttributeNames = {
+  clipRule: 'clip-rule',
+  fillRule: 'fill-rule',
+  strokeLinecap: 'stroke-linecap',
+  strokeLinejoin: 'stroke-linejoin',
+  strokeWidth: 'stroke-width',
+};
+const heroiconsSafeTags = new Set(['svg', 'path', 'circle', 'rect', 'line', 'polyline', 'polygon', 'ellipse']);
+
+function escapeAttribute(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function heroiconName(file) {
+  return file
+    .replace(/Icon\.js$/, '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .toLowerCase();
+}
+
+function renderHeroiconElement(element) {
+  if (element === null || element === undefined || element === false) {
+    return '';
+  }
+
+  if (typeof element !== 'object' || !heroiconsSafeTags.has(element.type)) {
+    throw new Error('Heroicons component contains an unsupported SVG element.');
+  }
+
+  const { children, ...props } = element.props;
+  const attributes = Object.entries(props)
+    .filter(([name, value]) => !['aria-hidden', 'aria-labelledby', 'data-slot', 'ref'].includes(name) && value !== null && value !== undefined && value !== false)
+    .map(([name, value]) => `${heroiconsAttributeNames[name] ?? name}="${escapeAttribute(value)}"`)
+    .join(' ');
+  const inner = (Array.isArray(children) ? children : [children]).map(renderHeroiconElement).join('');
+
+  return `<${element.type}${attributes ? ` ${attributes}` : ''}>${inner}</${element.type}>`;
+}
+
+async function generateHeroiconsVariant(variant) {
+  const iconDirectory = join(root, 'node_modules/@heroicons/react/24', variant);
+  const iconFiles = (await readdir(iconDirectory))
+    .filter((file) => file.endsWith('Icon.js'))
+    .sort((a, b) => a.localeCompare(b));
+  const icons = {};
+
+  for (const file of iconFiles) {
+    const icon = require(join(iconDirectory, file));
+    const element = icon.render({}, null);
+    const svg = renderHeroiconElement(element);
+    const name = heroiconName(file);
+
+    if (!svg.includes('viewBox="0 0 24 24"')) {
+      throw new Error(`${file} does not use the 24px Heroicons viewBox.`);
+    }
+
+    const requiredColor = variant === 'solid' ? 'fill="currentColor"' : 'stroke="currentColor"';
+    if (!svg.includes(requiredColor)) {
+      throw new Error(`${file} does not use ${requiredColor}.`);
+    }
+
+    icons[name] = { name, svg };
+  }
+
+  const providerKey = `heroicons-${variant}`;
+  const iconNames = Object.keys(icons);
+  await writeFile(join(buildDir, `${providerKey}-icons.json`), `${JSON.stringify({ icons: iconNames }, null, 2)}\n`, 'utf8');
+
+  const manifestLines = [
+    '<?php',
+    '/**',
+    ` * Generated Heroicons ${variant} icon manifest.`,
+    ' *',
+    ' * @package SvgIconsForElementor',
+    ' */',
+    '',
+    'return array(',
+    `\t'version' => ${phpString(heroiconsPackage.version)},`,
+    "\t'icons'   => array(",
+  ];
+
+  for (const name of iconNames) {
+    manifestLines.push(`\t\t${phpString(name)} => array(`);
+    manifestLines.push(`\t\t\t'name' => ${phpString(name)},`);
+    manifestLines.push(`\t\t\t'svg'  => ${phpString(icons[name].svg)},`);
+    manifestLines.push('\t\t),');
+  }
+
+  manifestLines.push('\t),');
+  manifestLines.push(');');
+  manifestLines.push('');
+  await writeFile(join(buildDir, `${providerKey}-icons.php`), manifestLines.join('\n'), 'utf8');
+
+  const previewLines = [
+    `/* Generated Heroicons ${variant} editor icon previews. */`,
+    `.elementor-icons-manager i[class*=" ${providerKey}-"],`,
+    `.elementor-icons-manager i[class^="${providerKey}-"],`,
+    `.elementor-panel i[class*=" ${providerKey}-"],`,
+    `.elementor-panel i[class^="${providerKey}-"] {`,
+    '  display: inline-block;',
+    '  width: 1em;',
+    '  height: 1em;',
+    '}',
+    `.elementor-icons-manager i[class*=" ${providerKey}-"]::before,`,
+    `.elementor-icons-manager i[class^="${providerKey}-"]::before,`,
+    `.elementor-panel i[class*=" ${providerKey}-"]::before,`,
+    `.elementor-panel i[class^="${providerKey}-"]::before {`,
+    '  content: "";',
+    '}',
+  ];
+
+  for (const name of iconNames) {
+    const iconUrl = cssDataUrl(icons[name].svg);
+    previewLines.push(`i.${providerKey}-${name} { display: inline-block; width: 1em; height: 1em; background-color: currentColor; -webkit-mask: ${iconUrl} no-repeat center / contain; mask: ${iconUrl} no-repeat center / contain; }`);
+    previewLines.push(`i.${providerKey}-${name}::before { content: ""; }`);
+  }
+
+  await writeFile(join(buildDir, `${providerKey}-icons.css`), `${previewLines.join('\n')}\n`, 'utf8');
+  return iconNames.length;
+}
+
+const heroiconsOutlineCount = await generateHeroiconsVariant('outline');
+const heroiconsSolidCount = await generateHeroiconsVariant('solid');
+
 console.log(`Generated ${files.length} Lucide icons from lucide-static ${packageJson.version}.`);
+console.log(`Generated ${heroiconsOutlineCount} Heroicons outline and ${heroiconsSolidCount} Heroicons solid icons from @heroicons/react ${heroiconsPackage.version}.`);

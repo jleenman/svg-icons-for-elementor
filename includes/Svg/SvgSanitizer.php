@@ -17,7 +17,7 @@ final class SvgSanitizer {
 	 */
 	private array $last_diagnostics = array();
 
-	public function sanitize_manifest_svg( string $svg ): string {
+	public function sanitize_manifest_svg( string $svg, string $rendering_mode = 'outline' ): string {
 		$before = $this->summarize_svg_attributes( $svg );
 
 		if ( ! preg_match( '/^<svg\b[^>]*viewBox="0 0 24 24"[^>]*>.*<\/svg>$/s', $svg ) ) {
@@ -39,7 +39,9 @@ final class SvgSanitizer {
 
 		$svg = strip_tags( $svg, '<svg><path><circle><rect><line><polyline><polygon><ellipse>' );
 
-		if ( ! str_contains( $svg, 'stroke="currentColor"' ) ) {
+		$required_current_color = 'solid' === $rendering_mode ? 'fill="currentColor"' : 'stroke="currentColor"';
+
+		if ( ! str_contains( $svg, $required_current_color ) ) {
 			$after                  = $this->summarize_svg_attributes( $svg );
 			$this->last_diagnostics = array(
 				'sanitize_before' => $before,
@@ -73,7 +75,7 @@ final class SvgSanitizer {
 	private function summarize_svg_attributes( string $svg ): array {
 		return array(
 			'fill_none'      => str_contains( $svg, 'fill="none"' ) || str_contains( $svg, 'fill: none' ),
-			'current_color'  => str_contains( $svg, 'stroke="currentColor"' ) || str_contains( $svg, 'stroke: currentColor' ),
+			'current_color'  => str_contains( $svg, 'stroke="currentColor"' ) || str_contains( $svg, 'stroke: currentColor' ) || str_contains( $svg, 'fill="currentColor"' ) || str_contains( $svg, 'fill: currentColor' ),
 			'linecap_round'  => str_contains( $svg, 'stroke-linecap="round"' ) || str_contains( $svg, 'stroke-linecap: round' ),
 			'linejoin_round' => str_contains( $svg, 'stroke-linejoin="round"' ) || str_contains( $svg, 'stroke-linejoin: round' ),
 		);

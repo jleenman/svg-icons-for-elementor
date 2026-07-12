@@ -2,7 +2,7 @@
 
 The native SVG icon toolkit for Elementor.
 
-SVG Icons for Elementor brings modern SVG icon libraries into Elementor's native Icon Picker. The first bundled library is **Lucide**, generated from the official `lucide-static` package and rendered as safe inline SVG.
+SVG Icons for Elementor brings modern SVG icon libraries into Elementor's native Icon Picker. Bundled libraries are **Lucide** and **Heroicons**, generated from their official npm packages and rendered as safe inline SVG.
 
 Plugin by [Jonathan Leenman](https://www.linkedin.com/in/jonathan-leenman-9616116/) at [Vassal](https://www.vassal.nl).
 
@@ -40,15 +40,15 @@ npm run zip
 
 Upload `dist/svg-icons-for-elementor.zip` through **Plugins > Add New > Upload Plugin** and activate **SVG Icons for Elementor**.
 
-Open **Settings > SVG Icons** to verify plugin status, available libraries, Lucide version, icon count, and Elementor status.
+Open **Settings > SVG Icons** to verify plugin status, available libraries, icon versions, icon counts, and Elementor status.
 
 ## Usage In Elementor
 
 1. Open a page in the Elementor editor.
 2. Add or edit a widget that uses Elementor's Icon control, such as Icon, Button, or Icon Box.
 3. Open the Icon Library.
-4. Select the **Lucide** tab.
-5. Search for names such as `arrow-right`, `database`, or `sparkles`.
+4. Select the **Lucide**, **Heroicons Outline**, or **Heroicons Solid** tab.
+5. Search for names such as `arrow-right`, `database`, `academic-cap`, or `sparkles`.
 
 Selected Lucide icons use Elementor's normal icon-control value format:
 
@@ -56,6 +56,15 @@ Selected Lucide icons use Elementor's normal icon-control value format:
 {
   "value": "lucide-arrow-right",
   "library": "lucide"
+}
+```
+
+Heroicons uses separate outline and solid tabs so visual styles are unambiguous:
+
+```json
+{
+  "value": "heroicons-outline-academic-cap",
+  "library": "heroicons-outline"
 }
 ```
 
@@ -69,7 +78,8 @@ Users see SVG icon libraries in Elementor. Internally, the plugin uses a provide
 - `ElementorIconLibraryRegistrar` registers provider tabs and render callbacks with Elementor.
 - `SvgRenderer` provides shared safe SVG rendering behavior.
 - `SvgSanitizer` sanitizes bundled SVG markup.
-- `LucideProvider` and `LucideRenderer` implement the first provider.
+- `LucideProvider` and `LucideRenderer` implement the Lucide library.
+- `HeroiconsOutlineProvider`, `HeroiconsSolidProvider`, and `HeroiconsRenderer` implement Heroicons' two bundled variants.
 
 Future libraries can be added without changing Elementor rendering code. See [docs/provider-development.md](docs/provider-development.md).
 
@@ -81,6 +91,7 @@ Security and output rules:
 - arbitrary SVG or HTML from user input is never rendered;
 - manifest SVG is sanitized before output;
 - Lucide SVG uses `stroke="currentColor"`;
+- Heroicons Outline SVG uses `stroke="currentColor"`; Heroicons Solid SVG uses `fill="currentColor"`;
 - Lucide SVG keeps `fill="none"`, `stroke-linecap="round"`, and `stroke-linejoin="round"`;
 - width and height attributes are removed so Elementor/CSS sizing can control size;
 - inline outline-safe styles protect first render from theme CSS that fills generic `svg` or `path` elements;
@@ -153,6 +164,8 @@ Generated Lucide files:
 - `build/lucide-icons.json` for Elementor Icon Picker search data;
 - `build/lucide-icons.css` for editor icon previews using local CSS masks.
 
+Generated Heroicons files use the equivalent `build/heroicons-outline-icons.*` and `build/heroicons-solid-icons.*` names.
+
 ## Debugging SVG Icon Rendering
 
 Enable WordPress debug logging:
@@ -178,4 +191,4 @@ Release builds are tag-based. WordPress.org publication is intentionally manual 
 
 GPL-2.0-or-later.
 
-Lucide icon assets are provided by the Lucide project through `lucide-static` and remain subject to the upstream ISC license. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Lucide icon assets are provided by the Lucide project through `lucide-static` and Heroicons assets are generated from `@heroicons/react`; both remain subject to their upstream licenses. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

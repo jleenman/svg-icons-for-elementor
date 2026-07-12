@@ -25,6 +25,8 @@ class SvgRenderer implements IconRendererInterface {
 
 	private string $css_class_prefix;
 
+	private string $rendering_mode;
+
 	private SvgSanitizer $sanitizer;
 
 	/**
@@ -35,12 +37,13 @@ class SvgRenderer implements IconRendererInterface {
 	/**
 	 * @param array{icons?:array<string,array{name:string,svg:string}>} $manifest Icon manifest.
 	 */
-	public function __construct( array $manifest, string $provider_key, string $icon_prefix, string $css_class_prefix, ?SvgSanitizer $sanitizer = null ) {
+	public function __construct( array $manifest, string $provider_key, string $icon_prefix, string $css_class_prefix, ?SvgSanitizer $sanitizer = null, string $rendering_mode = 'outline' ) {
 		$this->icons            = array();
 		$this->provider_key     = sanitize_key( $provider_key );
 		$this->icon_prefix      = sanitize_key( $icon_prefix );
 		$this->css_class_prefix = sanitize_key( $css_class_prefix );
 		$this->sanitizer        = $sanitizer ?? new SvgSanitizer();
+		$this->rendering_mode   = 'solid' === $rendering_mode ? 'solid' : 'outline';
 
 		foreach ( $manifest['icons'] ?? array() as $key => $icon ) {
 			if ( isset( $icon['svg'] ) && is_string( $icon['svg'] ) ) {
@@ -70,7 +73,7 @@ class SvgRenderer implements IconRendererInterface {
 			return '';
 		}
 
-		$svg = $this->sanitizer->sanitize_manifest_svg( $this->icons[ $key ]['svg'] );
+		$svg = $this->sanitizer->sanitize_manifest_svg( $this->icons[ $key ]['svg'], $this->rendering_mode );
 
 		if ( '' === $svg ) {
 			$this->last_diagnostics = array_merge(
@@ -116,15 +119,20 @@ class SvgRenderer implements IconRendererInterface {
 		$absolute_stroke_width = ! empty( $attributes['absolute_stroke_width'] );
 
 		$svg = preg_replace( '/\s(?:width|height)="[^"]*"/', '', $svg ) ?? $svg;
-		$svg = preg_replace( '/\sfill="[^"]*"/', ' fill="none"', $svg, 1 ) ?? $svg;
-		$svg = preg_replace( '/\sstroke="[^"]*"/', ' stroke="currentColor"', $svg, 1 ) ?? $svg;
-		$svg = preg_replace( '/\sstroke-width="[^"]*"/', ' stroke-width="' . esc_attr( $stroke_width ) . '"', $svg, 1 ) ?? $svg;
-		$svg = preg_replace( '/\sstroke-linecap="[^"]*"/', ' stroke-linecap="round"', $svg, 1 ) ?? $svg;
-		$svg = preg_replace( '/\sstroke-linejoin="[^"]*"/', ' stroke-linejoin="round"', $svg, 1 ) ?? $svg;
-		$svg = $this->add_outline_safe_styles( $svg, $stroke_width );
+		if ( 'outline' === $this->rendering_mode ) {
+			$svg = preg_replace( '/\sfill="[^"]*"/', ' fill="none"', $svg, 1 ) ?? $svg;
+			$svg = preg_replace( '/\sstroke="[^"]*"/', ' stroke="currentColor"', $svg, 1 ) ?? $svg;
+			$svg = preg_replace( '/\sstroke-width="[^"]*"/', ' stroke-width="' . esc_attr( $stroke_width ) . '"', $svg, 1 ) ?? $svg;
+			$svg = preg_replace( '/\sstroke-linecap="[^"]*"/', ' stroke-linecap="round"', $svg, 1 ) ?? $svg;
+			$svg = preg_replace( '/\sstroke-linejoin="[^"]*"/', ' stroke-linejoin="round"', $svg, 1 ) ?? $svg;
+			$svg = $this->add_outline_safe_styles( $svg, $stroke_width );
 
-		if ( $absolute_stroke_width ) {
-			$svg = $this->add_absolute_stroke_width( $svg );
+			if ( $absolute_stroke_width ) {
+				$svg = $this->add_absolute_stroke_width( $svg );
+			}
+		} else {
+			$svg = preg_replace( '/\sfill="[^"]*"/', ' fill="currentColor"', $svg, 1 ) ?? $svg;
+			$svg = $this->add_solid_safe_styles( $svg );
 		}
 
 		$output = preg_replace( '/^<svg\b/', '<svg' . $extra, $svg, 1 ) ?? '';
@@ -139,7 +147,7 @@ class SvgRenderer implements IconRendererInterface {
 				'stroke_width'             => $stroke_width,
 				'absolute_stroke_width'    => $absolute_stroke_width,
 				'output_has_fill_none'     => str_contains( $output, 'fill="none"' ) || str_contains( $output, 'fill: none' ),
-				'output_has_current_color' => str_contains( $output, 'stroke="currentColor"' ) || str_contains( $output, 'stroke: currentColor' ),
+				'output_has_current_color' => str_contains( $output, 'stroke="currentColor"' ) || str_contains( $output, 'stroke: currentColor' ) || str_contains( $output, 'fill="currentColor"' ) || str_contains( $output, 'fill: currentColor' ),
 				'output_has_linecap'       => str_contains( $output, 'stroke-linecap="round"' ) || str_contains( $output, 'stroke-linecap: round' ),
 				'output_has_linejoin'      => str_contains( $output, 'stroke-linejoin="round"' ) || str_contains( $output, 'stroke-linejoin: round' ),
 			)
@@ -256,5 +264,9 @@ class SvgRenderer implements IconRendererInterface {
 		}
 
 		return $svg;
+	}
+
+	private function add_solid_safe_styles( string $svg ): string {
+		return preg_replace( '/^<svg\b(?![^>]*\sstyle=)/', '<svg style="fill: currentColor;"', $svg, 1 ) ?? $svg;
 	}
 }

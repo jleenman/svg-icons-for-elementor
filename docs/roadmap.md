@@ -12,8 +12,8 @@ SVG Icons for Elementor is the native SVG icon toolkit for Elementor. This publi
 
 ## v1.1 - Heroicons
 
-- Add Heroicons as an additional SVG icon library.
-- Evaluate outline and solid variants in Elementor's picker experience.
+- Heroicons is bundled as separate Outline and Solid Elementor tabs.
+- Keep both variants local and render them as safe inline SVG.
 
 ## v1.2 - Tabler
 

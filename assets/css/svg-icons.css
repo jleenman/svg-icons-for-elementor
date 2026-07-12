@@ -19,3 +19,11 @@
 	stroke-linecap: round;
 	stroke-linejoin: round;
 }
+
+.svg-icons-provider-heroicons-outline,
+.svg-icons-provider-heroicons-solid {
+	display: inline-block;
+	width: 1em;
+	height: 1em;
+	vertical-align: -0.125em;
+}

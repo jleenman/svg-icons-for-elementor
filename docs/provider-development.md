@@ -16,6 +16,8 @@ This document is for contributors and maintainers. User-facing copy should talk 
 - `SvgSanitizer`: strips unsafe SVG markup and rejects invalid manifest SVG.
 - `LucideProvider`: Lucide provider metadata.
 - `LucideRenderer`: Lucide-specific renderer config and compatibility classes.
+- `HeroiconsOutlineProvider` and `HeroiconsSolidProvider`: Heroicons tabs with explicit visual variants.
+- `HeroiconsRenderer`: Heroicons rendering config that preserves outline strokes or solid fills.
 
 ## Provider Manifest Contract
 
@@ -44,7 +46,7 @@ And an Elementor search JSON file:
 ## Adding A Provider
 
 1. Add the npm package or source dataset.
-2. Add a generator in `tools/`.
+2. Add or extend a generator in `tools/`.
 3. Generate:
    - `build/{provider}-icons.php`
    - `build/{provider}-icons.json`

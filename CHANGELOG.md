@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Adds Heroicons v2.2.0 as local **Heroicons Outline** and **Heroicons Solid** Elementor Icon Picker tabs.
+- Generates versioned Heroicons PHP manifests, picker JSON, and scoped local preview CSS from the official `@heroicons/react` package.
+- Extends the shared SVG renderer and sanitizer with safe solid-fill rendering while preserving outline rendering behavior for Lucide and Heroicons Outline.
+
 ## 0.1.5
 
 - Rebrands the plugin to **SVG Icons for Elementor** with slug `svg-icons-for-elementor`.

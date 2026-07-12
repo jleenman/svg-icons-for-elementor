@@ -9,6 +9,8 @@ namespace SvgIconsForElementor;
 
 use SvgIconsForElementor\Admin\Admin_Page;
 use SvgIconsForElementor\Elementor\ElementorIconLibraryRegistrar;
+use SvgIconsForElementor\Providers\Heroicons\HeroiconsOutlineProvider;
+use SvgIconsForElementor\Providers\Heroicons\HeroiconsSolidProvider;
 use SvgIconsForElementor\Providers\Lucide\LucideProvider;
 use SvgIconsForElementor\Registry\ProviderRegistry;
 
@@ -36,6 +38,8 @@ final class Plugin {
 	public function boot(): void {
 		$this->providers = new ProviderRegistry();
 		$this->providers->register( new LucideProvider() );
+		$this->providers->register( new HeroiconsOutlineProvider() );
+		$this->providers->register( new HeroiconsSolidProvider() );
 
 		$this->icons      = new ElementorIconLibraryRegistrar( $this->providers );
 		$this->admin_page = new Admin_Page( $this->providers );
