@@ -5,6 +5,8 @@
 - Adds Heroicons v2.2.0 as local **Heroicons Outline** and **Heroicons Solid** Elementor Icon Picker tabs.
 - Generates versioned Heroicons PHP manifests, picker JSON, and scoped local preview CSS from the official `@heroicons/react` package.
 - Extends the shared SVG renderer and sanitizer with safe solid-fill rendering while preserving outline rendering behavior for Lucide and Heroicons Outline.
+- Adds idempotent Elementor control registration so repeated hooks cannot duplicate outline controls.
+- Adds scoped Stroke width and Absolute stroke width controls for Heroicons Outline, preserving its `1.5px` upstream default; Heroicons Solid intentionally remains fill-only.
 
 ## 0.1.5
 

@@ -62,13 +62,13 @@ No. Renderers only render keys that exist in generated provider manifests.
 
 Bundled providers are Lucide plus Heroicons Outline and Heroicons Solid. The architecture is designed for future providers such as Tabler, Phosphor, Remix, Carbon, Fluent, Feather, and Radix.
 
-= How do I change Lucide stroke width? =
+= How do I change outline icon stroke width? =
 
-For Elementor's standard Icon widget, choose a Lucide icon, then open Style > Icon. Use the Stroke width slider.
+For Elementor's standard Icon widget, choose a Lucide or Heroicons Outline icon, then open Style > Icon. Use the Stroke width slider. Lucide defaults to 2px; Heroicons Outline defaults to 1.5px.
 
 = What does Absolute stroke width do? =
 
-It applies non-scaling stroke behavior to the Lucide SVG so line weight remains more visually consistent when the icon is scaled.
+It applies non-scaling stroke behavior to Lucide and Heroicons Outline SVGs so line weight remains more visually consistent when an icon is scaled. Heroicons Solid icons do not use stroke controls because they are filled shapes.
 
 == Screenshots ==
 

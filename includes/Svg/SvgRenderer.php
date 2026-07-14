@@ -27,6 +27,8 @@ class SvgRenderer implements IconRendererInterface {
 
 	private string $rendering_mode;
 
+	private float $default_stroke_width;
+
 	private SvgSanitizer $sanitizer;
 
 	/**
@@ -37,13 +39,14 @@ class SvgRenderer implements IconRendererInterface {
 	/**
 	 * @param array{icons?:array<string,array{name:string,svg:string}>} $manifest Icon manifest.
 	 */
-	public function __construct( array $manifest, string $provider_key, string $icon_prefix, string $css_class_prefix, ?SvgSanitizer $sanitizer = null, string $rendering_mode = 'outline' ) {
-		$this->icons            = array();
-		$this->provider_key     = sanitize_key( $provider_key );
-		$this->icon_prefix      = sanitize_key( $icon_prefix );
-		$this->css_class_prefix = sanitize_key( $css_class_prefix );
-		$this->sanitizer        = $sanitizer ?? new SvgSanitizer();
-		$this->rendering_mode   = 'solid' === $rendering_mode ? 'solid' : 'outline';
+	public function __construct( array $manifest, string $provider_key, string $icon_prefix, string $css_class_prefix, ?SvgSanitizer $sanitizer = null, string $rendering_mode = 'outline', float $default_stroke_width = 2.0 ) {
+		$this->icons                = array();
+		$this->provider_key         = sanitize_key( $provider_key );
+		$this->icon_prefix          = sanitize_key( $icon_prefix );
+		$this->css_class_prefix     = sanitize_key( $css_class_prefix );
+		$this->sanitizer            = $sanitizer ?? new SvgSanitizer();
+		$this->rendering_mode       = 'solid' === $rendering_mode ? 'solid' : 'outline';
+		$this->default_stroke_width = max( 0.25, min( 4.0, $default_stroke_width ) );
 
 		foreach ( $manifest['icons'] ?? array() as $key => $icon ) {
 			if ( isset( $icon['svg'] ) && is_string( $icon['svg'] ) ) {
@@ -113,7 +116,7 @@ class SvgRenderer implements IconRendererInterface {
 			$extra .= ' aria-hidden="true"';
 		}
 
-		$stroke_width          = isset( $attributes['stroke_width'] ) ? (float) $attributes['stroke_width'] : 2.0;
+		$stroke_width          = isset( $attributes['stroke_width'] ) ? (float) $attributes['stroke_width'] : $this->default_stroke_width;
 		$stroke_width          = max( 0.25, min( 4.0, $stroke_width ) );
 		$stroke_width          = $this->format_stroke_width( $stroke_width );
 		$absolute_stroke_width = ! empty( $attributes['absolute_stroke_width'] );
@@ -244,7 +247,10 @@ class SvgRenderer implements IconRendererInterface {
 
 	private function add_outline_safe_styles( string $svg, string $stroke_width ): string {
 		$custom_property = '--svg-icons-' . $this->provider_key . '-stroke-width';
-		$svg_style       = 'fill: none; stroke: currentColor; stroke-width: var(' . $custom_property . ', var(--lucide-stroke-width, ' . $stroke_width . ')); stroke-linecap: round; stroke-linejoin: round;';
+		$stroke_fallback = 'lucide' === $this->provider_key
+			? 'var(--lucide-stroke-width, ' . $stroke_width . ')'
+			: $stroke_width;
+		$svg_style       = 'fill: none; stroke: currentColor; stroke-width: var(' . $custom_property . ', ' . $stroke_fallback . '); stroke-linecap: round; stroke-linejoin: round;';
 		$child_style     = 'fill: none; stroke: currentColor; stroke-width: inherit; stroke-linecap: round; stroke-linejoin: round;';
 
 		$svg = preg_replace( '/^<svg\b(?![^>]*\sstyle=)/', '<svg style="' . esc_attr( $svg_style ) . '"', $svg, 1 ) ?? $svg;

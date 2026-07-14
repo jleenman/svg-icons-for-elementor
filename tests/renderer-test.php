@@ -27,6 +27,37 @@ use SvgIconsForElementor\Providers\Lucide\LucideProvider;
 use SvgIconsForElementor\Providers\Lucide\LucideRenderer;
 use SvgIconsForElementor\Registry\ProviderRegistry;
 
+class SvgIconsForElementorTestControlsManager {
+	public const SLIDER = 'slider';
+
+	public const SWITCHER = 'switcher';
+}
+
+class SvgIconsForElementorTestIconWidget {
+	/**
+	 * @var array<string,array<string,mixed>>
+	 */
+	private array $controls = array();
+
+	/**
+	 * @param array<string,mixed> $arguments Control arguments.
+	 */
+	public function add_control( string $control_id, array $arguments ): void {
+		$this->controls[ $control_id ] = $arguments;
+	}
+
+	/**
+	 * @return array<string,array<string,mixed>>
+	 */
+	public function get_controls(): array {
+		return $this->controls;
+	}
+}
+
+if ( ! class_exists( '\\Elementor\\Controls_Manager' ) ) {
+	class_alias( 'SvgIconsForElementorTestControlsManager', 'Elementor\\Controls_Manager' );
+}
+
 $manifest = array(
 	'version' => '0.0.0-test',
 	'icons'   => array(
@@ -146,6 +177,8 @@ $heroicons_outline_output = $heroicons_outline_renderer->render( 'heroicons-outl
 assert_true( str_contains( $heroicons_outline_output, 'svg-icons-provider-heroicons-outline' ), 'Heroicons outline output includes its provider class.' );
 assert_true( str_contains( $heroicons_outline_output, 'stroke="currentColor"' ), 'Heroicons outline output keeps currentColor stroke.' );
 assert_true( str_contains( $heroicons_outline_output, 'fill="none"' ), 'Heroicons outline output keeps no fill.' );
+assert_true( str_contains( $heroicons_outline_output, 'stroke-width="1.5"' ), 'Heroicons outline output preserves its 1.5 default stroke width.' );
+assert_true( str_contains( $heroicons_outline_output, 'stroke-width: var(--svg-icons-heroicons-outline-stroke-width, 1.5);' ), 'Heroicons outline output has a provider-specific stroke-width property.' );
 
 $heroicons_solid_output = $heroicons_solid_renderer->render( 'heroicons-solid-academic-cap' );
 assert_true( str_contains( $heroicons_solid_output, 'svg-icons-provider-heroicons-solid' ), 'Heroicons solid output includes its provider class.' );
@@ -165,6 +198,21 @@ $registry->register( new HeroiconsOutlineProvider() );
 $registry->register( new HeroiconsSolidProvider() );
 assert_true( null !== $registry->get( 'heroicons-outline' ), 'Registry resolves the Heroicons outline provider.' );
 assert_true( null !== $registry->get( 'heroicons-solid' ), 'Registry resolves the Heroicons solid provider.' );
+assert_true( $registry->supports_style_controls( 'heroicons-outline' ), 'Registry exposes Heroicons Outline style-control support.' );
+assert_true( ! $registry->supports_style_controls( 'heroicons-solid' ), 'Registry omits irrelevant Heroicons Solid stroke controls.' );
+
+$style_control_widget = new SvgIconsForElementorTestIconWidget();
+$manager->register_icon_widget_style_controls( $style_control_widget );
+$manager->register_icon_widget_style_controls( $style_control_widget );
+$style_controls = $style_control_widget->get_controls();
+assert_same( '4', (string) count( $style_controls ), 'Repeated Elementor hooks do not duplicate provider style controls.' );
+assert_true( isset( $style_controls['svg_icons_lucide_stroke_width'] ), 'Lucide stroke-width control is registered.' );
+assert_true( isset( $style_controls['svg_icons_lucide_absolute_stroke_width'] ), 'Lucide absolute-stroke control is registered.' );
+assert_true( isset( $style_controls['svg_icons_heroicons_outline_stroke_width'] ), 'Heroicons Outline stroke-width control is registered.' );
+assert_true( isset( $style_controls['svg_icons_heroicons_outline_absolute_stroke_width'] ), 'Heroicons Outline absolute-stroke control is registered.' );
+assert_same( '1.5', (string) $style_controls['svg_icons_heroicons_outline_stroke_width']['default']['size'], 'Heroicons Outline control uses the upstream 1.5 default.' );
+assert_same( 'heroicons-outline', $style_controls['svg_icons_heroicons_outline_stroke_width']['condition']['selected_icon[library]'], 'Heroicons Outline controls are scoped to the Outline picker tab.' );
+assert_true( ! isset( $style_controls['svg_icons_heroicons_solid_stroke_width'] ), 'Heroicons Solid has no irrelevant stroke-width control.' );
 
 $heroicons_callback_output = $manager->render_elementor_icon(
 	array(

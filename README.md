@@ -95,20 +95,21 @@ Security and output rules:
 - Lucide SVG keeps `fill="none"`, `stroke-linecap="round"`, and `stroke-linejoin="round"`;
 - width and height attributes are removed so Elementor/CSS sizing can control size;
 - inline outline-safe styles protect first render from theme CSS that fills generic `svg` or `path` elements;
-- stroke width defaults to `2`;
-- Lucide stroke width can be controlled through `--svg-icons-lucide-stroke-width` with `--lucide-stroke-width` kept as a compatibility fallback;
+- Lucide stroke width defaults to `2`; Heroicons Outline defaults to its upstream `1.5`;
+- outline stroke width can be controlled through a provider-specific CSS custom property, with `--lucide-stroke-width` kept as a Lucide compatibility fallback;
 - icons default to `aria-hidden="true"`;
 - explicit labels are escaped and rendered as `role="img" aria-label="..."`.
 
-## Lucide Style Controls
+## Outline Style Controls
 
-For Elementor's standard Icon widget, Lucide-specific controls are added under **Style > Icon** when a Lucide icon is selected.
+For Elementor's standard Icon widget, stroke controls are added under **Style > Icon** when a Lucide or Heroicons Outline icon is selected. The controls are registered once even when another plugin invokes Elementor's controls hook again.
 
 ### Stroke width
 
 Native Elementor slider with numeric input:
 
-- Default: `2px`
+- Lucide default: `2px`
+- Heroicons Outline default: `1.5px`
 - Minimum: `0.25px`
 - Maximum: `4px`
 - Step: `0.25px`
@@ -119,6 +120,8 @@ The control writes:
 --svg-icons-lucide-stroke-width: 3px;
 ```
 
+Heroicons Outline uses the equivalent `--svg-icons-heroicons-outline-stroke-width` property.
+
 ### Absolute stroke width
 
 Native Elementor switcher with `Uit` and `Aan` labels. When enabled, it applies:
@@ -127,9 +130,11 @@ Native Elementor switcher with `Uit` and `Aan` labels. When enabled, it applies:
 vector-effect: non-scaling-stroke;
 ```
 
-to the Lucide SVG and child shapes.
+to the selected outline SVG and its child shapes.
 
-Elementor conditional controls currently target `selected_icon[library] = lucide`. If a future Elementor release changes nested icon-control conditions, these controls may appear more broadly, but their CSS selectors only target `.svg-icons-provider-lucide` and do not affect Font Awesome or other libraries.
+Heroicons Solid uses filled paths, so it intentionally has no stroke-width or absolute-stroke-width controls. Its native Elementor color, size, rotation, and hover controls remain available.
+
+Elementor conditional controls target the matching `selected_icon[library]`. If a future Elementor release changes nested icon-control conditions, the CSS selectors remain scoped to the selected SVG provider and do not affect Font Awesome or other libraries.
 
 ## Development
 

@@ -72,7 +72,7 @@ abstract class HeroiconsProvider implements IconProviderInterface {
 	}
 
 	public function supports_style_controls(): bool {
-		return false;
+		return 'outline' === $this->get_variant();
 	}
 
 	/**

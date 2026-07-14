@@ -79,9 +79,12 @@ Provider-specific style controls should be registered in or below Elementor's **
 Rules:
 
 - Only show controls when the selected `library` matches the provider when Elementor conditions support it.
+- Keep control registration idempotent: another plugin or repeated Elementor hook invocation must not add the same control twice.
 - If conditions are unreliable, show controls more broadly but scope selectors to `.svg-icons-provider-{provider}`.
 - Never affect Font Awesome or non-provider libraries.
 - Never render arbitrary user SVG.
+
+Lucide and Heroicons Outline support stroke width and absolute stroke width. Preserve each provider's upstream stroke default (Lucide `2`, Heroicons Outline `1.5`). Heroicons Solid uses filled paths and should retain native Elementor color, size, rotation, and hover controls without stroke-specific settings.
 
 ## License Requirements
 

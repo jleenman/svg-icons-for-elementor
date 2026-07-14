@@ -25,7 +25,8 @@ final class HeroiconsRenderer extends SvgRenderer {
 			'heroicons-' . $variant . '-',
 			'svg-icons-heroicons-' . $variant,
 			null,
-			$variant
+			$variant,
+			'outline' === $variant ? 1.5 : 2.0
 		);
 	}
 }

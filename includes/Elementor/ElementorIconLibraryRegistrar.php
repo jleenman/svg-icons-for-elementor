@@ -228,15 +228,42 @@ final class ElementorIconLibraryRegistrar {
 			)
 		);
 
-		$element->add_control(
-			'svg_icons_lucide_stroke_width',
+		if ( $this->providers->supports_style_controls( 'lucide' ) ) {
+			$this->register_outline_style_controls( $element, 'lucide', 'svg_icons_lucide', 2.0, true );
+		}
+
+		if ( $this->providers->supports_style_controls( 'heroicons-outline' ) ) {
+			$this->register_outline_style_controls( $element, 'heroicons-outline', 'svg_icons_heroicons_outline', 1.5 );
+		}
+	}
+
+	/**
+	 * Registers style controls for a bundled outline SVG provider.
+	 *
+	 * @param object $element               Elementor widget instance.
+	 * @param string $provider_key          Provider library key.
+	 * @param string $control_prefix        Unique Elementor control prefix.
+	 * @param float  $default_stroke_width  Provider's upstream default stroke width.
+	 * @param bool   $use_lucide_legacy_var Whether to retain Lucide's legacy CSS property.
+	 */
+	private function register_outline_style_controls( object $element, string $provider_key, string $control_prefix, float $default_stroke_width, bool $use_lucide_legacy_var = false ): void {
+		$provider_selector = '{{WRAPPER}} .svg-icons-provider-' . $provider_key;
+		$stroke_property   = '--svg-icons-' . $provider_key . '-stroke-width: {{SIZE}}{{UNIT}};';
+
+		if ( $use_lucide_legacy_var ) {
+			$stroke_property .= ' --lucide-stroke-width: {{SIZE}}{{UNIT}};';
+		}
+
+		$this->add_control_once(
+			$element,
+			$control_prefix . '_stroke_width',
 			array(
 				'label'      => __( 'Stroke width', 'svg-icons-for-elementor' ),
 				'type'       => \Elementor\Controls_Manager::SLIDER,
 				'size_units' => array( 'px' ),
 				'default'    => array(
 					'unit' => 'px',
-					'size' => 2,
+					'size' => $default_stroke_width,
 				),
 				'range'      => array(
 					'px' => array(
@@ -246,17 +273,18 @@ final class ElementorIconLibraryRegistrar {
 					),
 				),
 				'condition'  => array(
-					'selected_icon[library]' => 'lucide',
+					'selected_icon[library]' => $provider_key,
 				),
 				'selectors'  => array(
-					'{{WRAPPER}} .svg-icons-provider-lucide' => '--svg-icons-lucide-stroke-width: {{SIZE}}{{UNIT}}; --lucide-stroke-width: {{SIZE}}{{UNIT}};',
+					$provider_selector => $stroke_property,
 				),
 				'separator'  => 'before',
 			)
 		);
 
-		$element->add_control(
-			'svg_icons_lucide_absolute_stroke_width',
+		$this->add_control_once(
+			$element,
+			$control_prefix . '_absolute_stroke_width',
 			array(
 				'label'        => __( 'Absolute stroke width', 'svg-icons-for-elementor' ),
 				'type'         => \Elementor\Controls_Manager::SWITCHER,
@@ -265,13 +293,32 @@ final class ElementorIconLibraryRegistrar {
 				'return_value' => 'yes',
 				'default'      => '',
 				'condition'    => array(
-					'selected_icon[library]' => 'lucide',
+					'selected_icon[library]' => $provider_key,
 				),
 				'selectors'    => array(
-					'{{WRAPPER}} .svg-icons-provider-lucide, {{WRAPPER}} .svg-icons-provider-lucide *' => 'vector-effect: non-scaling-stroke;',
+					$provider_selector . ', ' . $provider_selector . ' *' => 'vector-effect: non-scaling-stroke;',
 				),
 			)
 		);
+	}
+
+	/**
+	 * Adds an Elementor control once, even when a third-party plugin invokes the hook repeatedly.
+	 *
+	 * @param object              $element    Elementor widget instance.
+	 * @param string              $control_id Elementor control identifier.
+	 * @param array<string,mixed> $arguments  Elementor control arguments.
+	 */
+	private function add_control_once( object $element, string $control_id, array $arguments ): void {
+		if ( method_exists( $element, 'get_controls' ) ) {
+			$controls = $element->get_controls();
+
+			if ( is_array( $controls ) && array_key_exists( $control_id, $controls ) ) {
+				return;
+			}
+		}
+
+		$element->add_control( $control_id, $arguments );
 	}
 
 	/**
