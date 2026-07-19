@@ -39,10 +39,11 @@ final class Admin_Page {
 		$lucide            = $this->providers->get( 'lucide' );
 		$heroicons_outline = $this->providers->get( 'heroicons-outline' );
 		$heroicons_solid   = $this->providers->get( 'heroicons-solid' );
+		$tabler            = $this->providers->get( 'tabler' );
 		?>
 		<div class="wrap">
 			<h1><?php echo esc_html__( 'SVG Icons for Elementor', 'svg-icons-for-elementor' ); ?></h1>
-			<p><?php echo esc_html__( 'The native SVG icon toolkit for Elementor. Lucide and Heroicons are bundled locally.', 'svg-icons-for-elementor' ); ?></p>
+			<p><?php echo esc_html__( 'The native SVG icon toolkit for Elementor. Lucide, Heroicons, and Tabler are bundled locally.', 'svg-icons-for-elementor' ); ?></p>
 
 			<table class="widefat striped" style="max-width: 760px;">
 				<tbody>
@@ -75,6 +76,14 @@ final class Admin_Page {
 						<td><?php echo esc_html( null === $heroicons_outline ? 'unknown' : $heroicons_outline->get_version() ); ?></td>
 					</tr>
 					<tr>
+						<th scope="row"><?php echo esc_html__( 'Tabler icons', 'svg-icons-for-elementor' ); ?></th>
+						<td><?php echo esc_html( null === $tabler ? '0' : (string) $tabler->get_icon_count() ); ?></td>
+					</tr>
+					<tr>
+						<th scope="row"><?php echo esc_html__( 'Tabler version', 'svg-icons-for-elementor' ); ?></th>
+						<td><?php echo esc_html( null === $tabler ? 'unknown' : $tabler->get_version() ); ?></td>
+					</tr>
+					<tr>
 						<th scope="row"><?php echo esc_html__( 'Elementor status', 'svg-icons-for-elementor' ); ?></th>
 						<td>
 							<?php
@@ -97,8 +106,8 @@ final class Admin_Page {
 			<ol>
 				<li><?php echo esc_html__( 'Open an Elementor page in the editor.', 'svg-icons-for-elementor' ); ?></li>
 				<li><?php echo esc_html__( 'Use a widget with an Icon control, such as Icon, Button, or Icon Box.', 'svg-icons-for-elementor' ); ?></li>
-				<li><?php echo esc_html__( 'Open the Icon Library and choose the Lucide, Heroicons Outline, or Heroicons Solid tab.', 'svg-icons-for-elementor' ); ?></li>
-				<li><?php echo esc_html__( 'Search for an icon name such as arrow-right, academic-cap, database, or sparkles.', 'svg-icons-for-elementor' ); ?></li>
+				<li><?php echo esc_html__( 'Open the Icon Library and choose the Lucide, Heroicons Outline, Heroicons Solid, or Tabler tab.', 'svg-icons-for-elementor' ); ?></li>
+				<li><?php echo esc_html__( 'Search for an icon name such as arrow-right, academic-cap, accessible, database, or sparkles.', 'svg-icons-for-elementor' ); ?></li>
 			</ol>
 		</div>
 		<?php

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Adds Tabler v3.45.0 as a local **Tabler** Elementor Icon Picker tab with versioned PHP manifest, picker JSON, and scoped local preview CSS generated from the official `@tabler/icons` package.
+- Adds safe Tabler renderer normalization, Elementor value support, and compatible Stroke width and Absolute stroke width controls with the upstream `2px` default.
+- Preserves intentional filled detail paths inside outline SVG providers while retaining the safe `currentColor` outline rendering model.
 - Adds Heroicons v2.2.0 as local **Heroicons Outline** and **Heroicons Solid** Elementor Icon Picker tabs.
 - Generates versioned Heroicons PHP manifests, picker JSON, and scoped local preview CSS from the official `@heroicons/react` package.
 - Extends the shared SVG renderer and sanitizer with safe solid-fill rendering while preserving outline rendering behavior for Lucide and Heroicons Outline.

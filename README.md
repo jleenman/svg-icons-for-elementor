@@ -2,7 +2,7 @@
 
 The native SVG icon toolkit for Elementor.
 
-SVG Icons for Elementor brings modern SVG icon libraries into Elementor's native Icon Picker. Bundled libraries are **Lucide** and **Heroicons**, generated from their official npm packages and rendered as safe inline SVG.
+SVG Icons for Elementor brings modern SVG icon libraries into Elementor's native Icon Picker. Bundled libraries are **Lucide**, **Heroicons**, and **Tabler**, generated from their official npm packages and rendered as safe inline SVG.
 
 Plugin by [Jonathan Leenman](https://www.linkedin.com/in/jonathan-leenman-9616116/) at [Vassal](https://www.vassal.nl).
 
@@ -47,8 +47,8 @@ Open **Settings > SVG Icons** to verify plugin status, available libraries, icon
 1. Open a page in the Elementor editor.
 2. Add or edit a widget that uses Elementor's Icon control, such as Icon, Button, or Icon Box.
 3. Open the Icon Library.
-4. Select the **Lucide**, **Heroicons Outline**, or **Heroicons Solid** tab.
-5. Search for names such as `arrow-right`, `database`, `academic-cap`, or `sparkles`.
+4. Select the **Lucide**, **Heroicons Outline**, **Heroicons Solid**, or **Tabler** tab.
+5. Search for names such as `arrow-right`, `database`, `academic-cap`, `accessible`, or `sparkles`.
 
 Selected Lucide icons use Elementor's normal icon-control value format:
 
@@ -68,6 +68,15 @@ Heroicons uses separate outline and solid tabs so visual styles are unambiguous:
 }
 ```
 
+Tabler uses its own outline tab and Elementor value format:
+
+```json
+{
+  "value": "tabler-accessible",
+  "library": "tabler"
+}
+```
+
 ## Architecture
 
 Users see SVG icon libraries in Elementor. Internally, the plugin uses a provider engine so future icon libraries can be added without rewriting the Elementor integration:
@@ -80,6 +89,7 @@ Users see SVG icon libraries in Elementor. Internally, the plugin uses a provide
 - `SvgSanitizer` sanitizes bundled SVG markup.
 - `LucideProvider` and `LucideRenderer` implement the Lucide library.
 - `HeroiconsOutlineProvider`, `HeroiconsSolidProvider`, and `HeroiconsRenderer` implement Heroicons' two bundled variants.
+- `TablerProvider` and `TablerRenderer` implement the Tabler outline library.
 
 Future libraries can be added without changing Elementor rendering code. See [docs/provider-development.md](docs/provider-development.md).
 
@@ -90,19 +100,18 @@ Security and output rules:
 - only keys present in a generated provider manifest can render;
 - arbitrary SVG or HTML from user input is never rendered;
 - manifest SVG is sanitized before output;
-- Lucide SVG uses `stroke="currentColor"`;
-- Heroicons Outline SVG uses `stroke="currentColor"`; Heroicons Solid SVG uses `fill="currentColor"`;
+- Lucide, Heroicons Outline, and Tabler SVG use `stroke="currentColor"`; Heroicons Solid SVG uses `fill="currentColor"`;
 - Lucide SVG keeps `fill="none"`, `stroke-linecap="round"`, and `stroke-linejoin="round"`;
 - width and height attributes are removed so Elementor/CSS sizing can control size;
 - inline outline-safe styles protect first render from theme CSS that fills generic `svg` or `path` elements;
-- Lucide stroke width defaults to `2`; Heroicons Outline defaults to its upstream `1.5`;
+- Lucide and Tabler stroke width default to `2`; Heroicons Outline defaults to its upstream `1.5`;
 - outline stroke width can be controlled through a provider-specific CSS custom property, with `--lucide-stroke-width` kept as a Lucide compatibility fallback;
 - icons default to `aria-hidden="true"`;
 - explicit labels are escaped and rendered as `role="img" aria-label="..."`.
 
 ## Outline Style Controls
 
-For Elementor's standard Icon widget, stroke controls are added under **Style > Icon** when a Lucide or Heroicons Outline icon is selected. The controls are registered once even when another plugin invokes Elementor's controls hook again.
+For Elementor's standard Icon widget, stroke controls are added under **Style > Icon** when a Lucide, Heroicons Outline, or Tabler icon is selected. The controls are registered once even when another plugin invokes Elementor's controls hook again.
 
 ### Stroke width
 
@@ -110,6 +119,7 @@ Native Elementor slider with numeric input:
 
 - Lucide default: `2px`
 - Heroicons Outline default: `1.5px`
+- Tabler default: `2px`
 - Minimum: `0.25px`
 - Maximum: `4px`
 - Step: `0.25px`
@@ -120,7 +130,7 @@ The control writes:
 --svg-icons-lucide-stroke-width: 3px;
 ```
 
-Heroicons Outline uses the equivalent `--svg-icons-heroicons-outline-stroke-width` property.
+Heroicons Outline and Tabler use the equivalent provider-specific properties: `--svg-icons-heroicons-outline-stroke-width` and `--svg-icons-tabler-stroke-width`.
 
 ### Absolute stroke width
 
@@ -132,7 +142,7 @@ vector-effect: non-scaling-stroke;
 
 to the selected outline SVG and its child shapes.
 
-Heroicons Solid uses filled paths, so it intentionally has no stroke-width or absolute-stroke-width controls. Its native Elementor color, size, rotation, and hover controls remain available.
+Heroicons Solid uses filled paths, so it intentionally has no stroke-width or absolute-stroke-width controls. Its native Elementor color, size, rotation, and hover controls remain available. Tabler follows the compatible outline controls and preserves intentional upstream filled details, such as dots or badges, inside otherwise outline icons.
 
 Elementor conditional controls target the matching `selected_icon[library]`. If a future Elementor release changes nested icon-control conditions, the CSS selectors remain scoped to the selected SVG provider and do not affect Font Awesome or other libraries.
 
@@ -171,6 +181,8 @@ Generated Lucide files:
 
 Generated Heroicons files use the equivalent `build/heroicons-outline-icons.*` and `build/heroicons-solid-icons.*` names.
 
+Generated Tabler files use `build/tabler-icons.*` names.
+
 ## Debugging SVG Icon Rendering
 
 Enable WordPress debug logging:
@@ -196,4 +208,4 @@ Release builds are tag-based. WordPress.org publication is intentionally manual 
 
 GPL-2.0-or-later.
 
-Lucide icon assets are provided by the Lucide project through `lucide-static` and Heroicons assets are generated from `@heroicons/react`; both remain subject to their upstream licenses. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Lucide icon assets are provided by the Lucide project through `lucide-static`, Heroicons assets are generated from `@heroicons/react`, and Tabler assets are generated from `@tabler/icons`; all remain subject to their upstream licenses. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

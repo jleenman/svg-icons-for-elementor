@@ -255,5 +255,82 @@ async function generateHeroiconsVariant(variant) {
 const heroiconsOutlineCount = await generateHeroiconsVariant('outline');
 const heroiconsSolidCount = await generateHeroiconsVariant('solid');
 
+const tablerPackage = JSON.parse(await readFile(join(root, 'node_modules/@tabler/icons/package.json'), 'utf8'));
+const tablerIconsDirectory = join(root, 'node_modules/@tabler/icons/icons/outline');
+const tablerFiles = (await readdir(tablerIconsDirectory))
+  .filter((file) => file.endsWith('.svg'))
+  .sort((a, b) => a.localeCompare(b));
+const tablerIcons = {};
+
+for (const file of tablerFiles) {
+  const name = file.replace(/\.svg$/, '');
+  const svg = normalizeSvg(await readFile(join(tablerIconsDirectory, file), 'utf8'));
+
+  if (!svg.includes('viewBox="0 0 24 24"')) {
+    throw new Error(`${file} does not use the 24px Tabler viewBox.`);
+  }
+
+  if (!svg.includes('stroke="currentColor"')) {
+    throw new Error(`${file} does not use currentColor.`);
+  }
+
+  tablerIcons[name] = { name, svg };
+}
+
+const tablerIconNames = Object.keys(tablerIcons);
+await writeFile(join(buildDir, 'tabler-icons.json'), `${JSON.stringify({ icons: tablerIconNames }, null, 2)}\n`, 'utf8');
+
+const tablerManifestLines = [
+  '<?php',
+  '/**',
+  ' * Generated Tabler icon manifest.',
+  ' *',
+  ' * @package SvgIconsForElementor',
+  ' */',
+  '',
+  'return array(',
+  `\t'version' => ${phpString(tablerPackage.version)},`,
+  "\t'icons'   => array(",
+];
+
+for (const name of tablerIconNames) {
+  tablerManifestLines.push(`\t\t${phpString(name)} => array(`);
+  tablerManifestLines.push(`\t\t\t'name' => ${phpString(name)},`);
+  tablerManifestLines.push(`\t\t\t'svg'  => ${phpString(tablerIcons[name].svg)},`);
+  tablerManifestLines.push('\t\t),');
+}
+
+tablerManifestLines.push('\t),');
+tablerManifestLines.push(');');
+tablerManifestLines.push('');
+await writeFile(join(buildDir, 'tabler-icons.php'), tablerManifestLines.join('\n'), 'utf8');
+
+const tablerPreviewLines = [
+  '/* Generated Tabler editor icon previews. */',
+  '.elementor-icons-manager i[class*=" tabler-"],',
+  '.elementor-icons-manager i[class^="tabler-"],',
+  '.elementor-panel i[class*=" tabler-"],',
+  '.elementor-panel i[class^="tabler-"] {',
+  '  display: inline-block;',
+  '  width: 1em;',
+  '  height: 1em;',
+  '}',
+  '.elementor-icons-manager i[class*=" tabler-"]::before,',
+  '.elementor-icons-manager i[class^="tabler-"]::before,',
+  '.elementor-panel i[class*=" tabler-"]::before,',
+  '.elementor-panel i[class^="tabler-"]::before {',
+  '  content: "";',
+  '}',
+];
+
+for (const name of tablerIconNames) {
+  const iconUrl = cssDataUrl(tablerIcons[name].svg);
+  tablerPreviewLines.push(`i.tabler-${name} { display: inline-block; width: 1em; height: 1em; background-color: currentColor; -webkit-mask: ${iconUrl} no-repeat center / contain; mask: ${iconUrl} no-repeat center / contain; }`);
+  tablerPreviewLines.push(`i.tabler-${name}::before { content: ""; }`);
+}
+
+await writeFile(join(buildDir, 'tabler-icons.css'), `${tablerPreviewLines.join('\n')}\n`, 'utf8');
+
 console.log(`Generated ${files.length} Lucide icons from lucide-static ${packageJson.version}.`);
 console.log(`Generated ${heroiconsOutlineCount} Heroicons outline and ${heroiconsSolidCount} Heroicons solid icons from @heroicons/react ${heroiconsPackage.version}.`);
+console.log(`Generated ${tablerIconNames.length} Tabler icons from @tabler/icons ${tablerPackage.version}.`);

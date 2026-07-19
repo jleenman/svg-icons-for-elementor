@@ -256,7 +256,9 @@ class SvgRenderer implements IconRendererInterface {
 		$svg = preg_replace( '/^<svg\b(?![^>]*\sstyle=)/', '<svg style="' . esc_attr( $svg_style ) . '"', $svg, 1 ) ?? $svg;
 
 		foreach ( array( 'path', 'circle', 'rect', 'line', 'polyline', 'polygon', 'ellipse' ) as $tag ) {
-			$svg = preg_replace( '/<' . $tag . '\b(?![^>]*\sstyle=)/', '<' . $tag . ' style="' . esc_attr( $child_style ) . '"', $svg ) ?? $svg;
+			$filled_child_style = 'fill: currentColor; stroke: currentColor; stroke-width: inherit; stroke-linecap: round; stroke-linejoin: round;';
+			$svg                = preg_replace( '/<' . $tag . '\b(?![^>]*\sstyle=)(?=[^>]*\sfill="currentColor")/', '<' . $tag . ' style="' . esc_attr( $filled_child_style ) . '"', $svg ) ?? $svg;
+			$svg                = preg_replace( '/<' . $tag . '\b(?![^>]*\sstyle=)(?![^>]*\sfill="currentColor")/', '<' . $tag . ' style="' . esc_attr( $child_style ) . '"', $svg ) ?? $svg;
 		}
 
 		return $svg;

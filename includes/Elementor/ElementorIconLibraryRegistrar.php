@@ -235,6 +235,10 @@ final class ElementorIconLibraryRegistrar {
 		if ( $this->providers->supports_style_controls( 'heroicons-outline' ) ) {
 			$this->register_outline_style_controls( $element, 'heroicons-outline', 'svg_icons_heroicons_outline', 1.5 );
 		}
+
+		if ( $this->providers->supports_style_controls( 'tabler' ) ) {
+			$this->register_outline_style_controls( $element, 'tabler', 'svg_icons_tabler', 2.0 );
+		}
 	}
 
 	/**

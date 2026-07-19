@@ -16,6 +16,8 @@ require dirname( __DIR__ ) . '/includes/Providers/Heroicons/HeroiconsRenderer.ph
 require dirname( __DIR__ ) . '/includes/Providers/Heroicons/HeroiconsProvider.php';
 require dirname( __DIR__ ) . '/includes/Providers/Heroicons/HeroiconsOutlineProvider.php';
 require dirname( __DIR__ ) . '/includes/Providers/Heroicons/HeroiconsSolidProvider.php';
+require dirname( __DIR__ ) . '/includes/Providers/Tabler/TablerRenderer.php';
+require dirname( __DIR__ ) . '/includes/Providers/Tabler/TablerProvider.php';
 require dirname( __DIR__ ) . '/includes/Registry/ProviderRegistry.php';
 require dirname( __DIR__ ) . '/includes/Elementor/ElementorIconLibraryRegistrar.php';
 
@@ -25,6 +27,8 @@ use SvgIconsForElementor\Providers\Heroicons\HeroiconsRenderer;
 use SvgIconsForElementor\Providers\Heroicons\HeroiconsSolidProvider;
 use SvgIconsForElementor\Providers\Lucide\LucideProvider;
 use SvgIconsForElementor\Providers\Lucide\LucideRenderer;
+use SvgIconsForElementor\Providers\Tabler\TablerProvider;
+use SvgIconsForElementor\Providers\Tabler\TablerRenderer;
 use SvgIconsForElementor\Registry\ProviderRegistry;
 
 class SvgIconsForElementorTestControlsManager {
@@ -226,6 +230,52 @@ $heroicons_preview_css = file_get_contents( dirname( __DIR__ ) . '/build/heroico
 assert_true( false !== $heroicons_preview_css, 'Heroicons preview CSS is readable.' );
 assert_true( str_contains( $heroicons_preview_css, 'i.heroicons-solid-academic-cap {' ), 'Heroicons preview CSS targets known picker classes.' );
 assert_true( ! str_contains( $heroicons_preview_css, "\n.heroicons-solid-academic-cap {" ), 'Heroicons preview CSS does not globally mask SVG elements.' );
+
+$tabler_manifest = array(
+	'version' => '0.0.0-test',
+	'icons'   => array(
+		'accessible' => array(
+			'name' => 'accessible',
+			'svg'  => '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0"/><path d="M11.5 7.5a.5 .5 0 1 0 1 0" fill="currentColor"/></svg>',
+		),
+	),
+);
+$tabler_renderer = new TablerRenderer( $tabler_manifest );
+$tabler_output   = $tabler_renderer->render( 'tabler-accessible' );
+assert_true( str_contains( $tabler_output, 'svg-icons-provider-tabler' ), 'Tabler output includes its provider class.' );
+assert_true( str_contains( $tabler_output, 'stroke="currentColor"' ), 'Tabler output keeps currentColor stroke.' );
+assert_true( str_contains( $tabler_output, 'fill: currentColor;' ), 'Tabler output preserves intentional filled outline details.' );
+assert_true( str_contains( $tabler_output, 'stroke-width: var(--svg-icons-tabler-stroke-width, 2);' ), 'Tabler output has a provider-specific stroke-width property.' );
+assert_same( '', $tabler_renderer->render( '<svg onload=alert(1)>' ), 'Tabler does not render user supplied SVG keys.' );
+
+$generated_tabler_manifest = require dirname( __DIR__ ) . '/build/tabler-icons.php';
+assert_true( isset( $generated_tabler_manifest['icons']['accessible'] ), 'Tabler manifest includes accessible.' );
+assert_true( str_contains( $generated_tabler_manifest['icons']['accessible']['svg'], 'stroke="currentColor"' ), 'Tabler manifest uses currentColor stroke.' );
+
+$registry->register( new TablerProvider() );
+assert_true( null !== $registry->get( 'tabler' ), 'Registry resolves the Tabler provider.' );
+assert_true( $registry->supports_style_controls( 'tabler' ), 'Registry exposes Tabler style-control support.' );
+
+$tabler_style_control_widget = new SvgIconsForElementorTestIconWidget();
+$manager = new ElementorIconLibraryRegistrar( $registry );
+$manager->register_icon_widget_style_controls( $tabler_style_control_widget );
+$tabler_style_controls = $tabler_style_control_widget->get_controls();
+assert_true( isset( $tabler_style_controls['svg_icons_tabler_stroke_width'] ), 'Tabler stroke-width control is registered.' );
+assert_true( isset( $tabler_style_controls['svg_icons_tabler_absolute_stroke_width'] ), 'Tabler absolute-stroke control is registered.' );
+assert_same( 'tabler', $tabler_style_controls['svg_icons_tabler_stroke_width']['condition']['selected_icon[library]'], 'Tabler controls are scoped to the Tabler picker tab.' );
+
+$tabler_callback_output = $manager->render_elementor_icon(
+	array(
+		'value'   => 'tabler-accessible',
+		'library' => 'tabler',
+	)
+);
+assert_true( str_contains( $tabler_callback_output, 'svg-icons-provider-tabler' ), 'Elementor value format resolves Tabler icons.' );
+
+$tabler_preview_css = file_get_contents( dirname( __DIR__ ) . '/build/tabler-icons.css' );
+assert_true( false !== $tabler_preview_css, 'Tabler preview CSS is readable.' );
+assert_true( str_contains( $tabler_preview_css, 'i.tabler-accessible {' ), 'Tabler preview CSS targets known picker classes.' );
+assert_true( ! str_contains( $tabler_preview_css, "\n.tabler-accessible {" ), 'Tabler preview CSS does not globally mask SVG elements.' );
 
 function assert_true( bool $condition, string $message ): void {
 	if ( ! $condition ) {

@@ -18,6 +18,7 @@ This document is for contributors and maintainers. User-facing copy should talk 
 - `LucideRenderer`: Lucide-specific renderer config and compatibility classes.
 - `HeroiconsOutlineProvider` and `HeroiconsSolidProvider`: Heroicons tabs with explicit visual variants.
 - `HeroiconsRenderer`: Heroicons rendering config that preserves outline strokes or solid fills.
+- `TablerProvider` and `TablerRenderer`: Tabler outline metadata and rendering config.
 
 ## Provider Manifest Contract
 
@@ -56,7 +57,7 @@ And an Elementor search JSON file:
 6. Register the provider in `Plugin::boot()`.
 7. Add renderer tests.
 8. Update `THIRD-PARTY-NOTICES.md`.
-9. Update `readme.txt` and screenshots.
+9. Update public documentation and screenshots where needed.
 
 ## Provider Evaluation Matrix
 
@@ -84,7 +85,7 @@ Rules:
 - Never affect Font Awesome or non-provider libraries.
 - Never render arbitrary user SVG.
 
-Lucide and Heroicons Outline support stroke width and absolute stroke width. Preserve each provider's upstream stroke default (Lucide `2`, Heroicons Outline `1.5`). Heroicons Solid uses filled paths and should retain native Elementor color, size, rotation, and hover controls without stroke-specific settings.
+Lucide, Heroicons Outline, and Tabler support stroke width and absolute stroke width. Preserve each provider's upstream stroke default (Lucide `2`, Heroicons Outline `1.5`, Tabler `2`). Heroicons Solid uses filled paths and should retain native Elementor color, size, rotation, and hover controls without stroke-specific settings. An outline provider may include intentional filled details; preserve these after sanitization rather than flattening them with generic CSS.
 
 ## License Requirements
 

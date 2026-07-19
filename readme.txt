@@ -8,7 +8,7 @@ Stable tag: 0.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-The native SVG icon toolkit for Elementor. Adds modern inline SVG icon libraries to Elementor's Icon Picker, including Lucide and Heroicons.
+The native SVG icon toolkit for Elementor. Adds modern inline SVG icon libraries to Elementor's Icon Picker, including Lucide, Heroicons, and Tabler.
 
 == Description ==
 
@@ -20,6 +20,7 @@ Current provider:
 
 * Lucide, generated locally from lucide-static.
 * Heroicons Outline and Heroicons Solid, generated locally from @heroicons/react.
+* Tabler, generated locally from @tabler/icons.
 
 Features:
 
@@ -29,8 +30,7 @@ Features:
 * No CDN runtime requests.
 * currentColor support for Elementor color controls.
 * Elementor size compatibility.
-* Lucide stroke width support.
-* Lucide absolute stroke width support.
+* Stroke width and absolute stroke width support for compatible Lucide, Heroicons Outline, and Tabler icons.
 * Provider engine under the hood for future icon libraries.
 * Safe fallback when Elementor is inactive.
 
@@ -60,15 +60,15 @@ No. Renderers only render keys that exist in generated provider manifests.
 
 = Which icon providers are included? =
 
-Bundled providers are Lucide plus Heroicons Outline and Heroicons Solid. The architecture is designed for future providers such as Tabler, Phosphor, Remix, Carbon, Fluent, Feather, and Radix.
+Bundled providers are Lucide, Heroicons Outline, Heroicons Solid, and Tabler. The architecture is designed for future providers such as Phosphor, Remix, Carbon, Fluent, Feather, and Radix.
 
 = How do I change outline icon stroke width? =
 
-For Elementor's standard Icon widget, choose a Lucide or Heroicons Outline icon, then open Style > Icon. Use the Stroke width slider. Lucide defaults to 2px; Heroicons Outline defaults to 1.5px.
+For Elementor's standard Icon widget, choose a Lucide, Heroicons Outline, or Tabler icon, then open Style > Icon. Use the Stroke width slider. Lucide and Tabler default to 2px; Heroicons Outline defaults to 1.5px.
 
 = What does Absolute stroke width do? =
 
-It applies non-scaling stroke behavior to Lucide and Heroicons Outline SVGs so line weight remains more visually consistent when an icon is scaled. Heroicons Solid icons do not use stroke controls because they are filled shapes.
+It applies non-scaling stroke behavior to Lucide, Heroicons Outline, and Tabler SVGs so line weight remains more visually consistent when an icon is scaled. Heroicons Solid icons do not use stroke controls because they are filled shapes.
 
 == Screenshots ==
 

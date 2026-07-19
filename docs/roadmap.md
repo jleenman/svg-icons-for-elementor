@@ -17,9 +17,9 @@ SVG Icons for Elementor is the native SVG icon toolkit for Elementor. This publi
 
 ## v1.2 - Tabler
 
-- Add Tabler icons.
-- Reuse compatible outline styling controls where appropriate.
-- Monitor editor preview and manifest size.
+- Tabler is bundled as a local Elementor Icon Picker tab.
+- It reuses compatible outline styling controls and preserves intentional filled details.
+- Monitor editor preview and manifest size as the provider set grows.
 
 ## v1.3 - Phosphor
 

@@ -12,6 +12,7 @@ use SvgIconsForElementor\Elementor\ElementorIconLibraryRegistrar;
 use SvgIconsForElementor\Providers\Heroicons\HeroiconsOutlineProvider;
 use SvgIconsForElementor\Providers\Heroicons\HeroiconsSolidProvider;
 use SvgIconsForElementor\Providers\Lucide\LucideProvider;
+use SvgIconsForElementor\Providers\Tabler\TablerProvider;
 use SvgIconsForElementor\Registry\ProviderRegistry;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -40,6 +41,7 @@ final class Plugin {
 		$this->providers->register( new LucideProvider() );
 		$this->providers->register( new HeroiconsOutlineProvider() );
 		$this->providers->register( new HeroiconsSolidProvider() );
+		$this->providers->register( new TablerProvider() );
 
 		$this->icons      = new ElementorIconLibraryRegistrar( $this->providers );
 		$this->admin_page = new Admin_Page( $this->providers );
