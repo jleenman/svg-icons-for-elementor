@@ -18,6 +18,8 @@ require dirname( __DIR__ ) . '/includes/Providers/Heroicons/HeroiconsOutlineProv
 require dirname( __DIR__ ) . '/includes/Providers/Heroicons/HeroiconsSolidProvider.php';
 require dirname( __DIR__ ) . '/includes/Providers/Tabler/TablerRenderer.php';
 require dirname( __DIR__ ) . '/includes/Providers/Tabler/TablerProvider.php';
+require dirname( __DIR__ ) . '/includes/Providers/Phosphor/PhosphorRenderer.php';
+require dirname( __DIR__ ) . '/includes/Providers/Phosphor/PhosphorProvider.php';
 require dirname( __DIR__ ) . '/includes/Registry/ProviderRegistry.php';
 require dirname( __DIR__ ) . '/includes/Elementor/ElementorIconLibraryRegistrar.php';
 
@@ -29,6 +31,8 @@ use SvgIconsForElementor\Providers\Lucide\LucideProvider;
 use SvgIconsForElementor\Providers\Lucide\LucideRenderer;
 use SvgIconsForElementor\Providers\Tabler\TablerProvider;
 use SvgIconsForElementor\Providers\Tabler\TablerRenderer;
+use SvgIconsForElementor\Providers\Phosphor\PhosphorProvider;
+use SvgIconsForElementor\Providers\Phosphor\PhosphorRenderer;
 use SvgIconsForElementor\Registry\ProviderRegistry;
 
 class SvgIconsForElementorTestControlsManager {
@@ -276,6 +280,45 @@ $tabler_preview_css = file_get_contents( dirname( __DIR__ ) . '/build/tabler-ico
 assert_true( false !== $tabler_preview_css, 'Tabler preview CSS is readable.' );
 assert_true( str_contains( $tabler_preview_css, 'i.tabler-accessible {' ), 'Tabler preview CSS targets known picker classes.' );
 assert_true( ! str_contains( $tabler_preview_css, "\n.tabler-accessible {" ), 'Tabler preview CSS does not globally mask SVG elements.' );
+
+$phosphor_manifest = array(
+	'version' => '0.0.0-test',
+	'icons'   => array(
+		'airplane' => array(
+			'name' => 'airplane',
+			'svg'  => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M16 16h224v224H16z"/></svg>',
+		),
+	),
+);
+$phosphor_renderer = new PhosphorRenderer( $phosphor_manifest );
+$phosphor_output   = $phosphor_renderer->render( 'phosphor-airplane' );
+assert_true( str_contains( $phosphor_output, 'svg-icons-provider-phosphor' ), 'Phosphor output includes its provider class.' );
+assert_true( str_contains( $phosphor_output, 'fill="currentColor"' ), 'Phosphor output keeps currentColor fill.' );
+assert_true( str_contains( $phosphor_output, 'style="fill: currentColor;"' ), 'Phosphor output applies solid-fill-safe styles.' );
+assert_true( ! str_contains( $phosphor_output, 'stroke-width: var(' ), 'Phosphor output does not apply outline stroke styles.' );
+assert_same( '', $phosphor_renderer->render( '<svg onload=alert(1)>' ), 'Phosphor does not render user supplied SVG keys.' );
+
+$generated_phosphor_manifest = require dirname( __DIR__ ) . '/build/phosphor-icons.php';
+assert_true( isset( $generated_phosphor_manifest['icons']['airplane'] ), 'Phosphor manifest includes airplane.' );
+assert_true( str_contains( $generated_phosphor_manifest['icons']['airplane']['svg'], 'viewBox="0 0 256 256"' ), 'Phosphor manifest preserves its upstream 256px viewBox.' );
+assert_true( str_contains( $generated_phosphor_manifest['icons']['airplane']['svg'], 'fill="currentColor"' ), 'Phosphor manifest uses currentColor fill.' );
+
+$registry->register( new PhosphorProvider() );
+assert_true( null !== $registry->get( 'phosphor' ), 'Registry resolves the Phosphor provider.' );
+assert_true( ! $registry->supports_style_controls( 'phosphor' ), 'Phosphor does not expose inappropriate outline style controls.' );
+
+$phosphor_callback_output = $manager->render_elementor_icon(
+	array(
+		'value'   => 'phosphor-airplane',
+		'library' => 'phosphor',
+	)
+);
+assert_true( str_contains( $phosphor_callback_output, 'svg-icons-provider-phosphor' ), 'Elementor value format resolves Phosphor icons.' );
+
+$phosphor_preview_css = file_get_contents( dirname( __DIR__ ) . '/build/phosphor-icons.css' );
+assert_true( false !== $phosphor_preview_css, 'Phosphor preview CSS is readable.' );
+assert_true( str_contains( $phosphor_preview_css, 'i.phosphor-airplane {' ), 'Phosphor preview CSS targets known picker classes.' );
+assert_true( ! str_contains( $phosphor_preview_css, "\n.phosphor-airplane {" ), 'Phosphor preview CSS does not globally mask SVG elements.' );
 
 function assert_true( bool $condition, string $message ): void {
 	if ( ! $condition ) {

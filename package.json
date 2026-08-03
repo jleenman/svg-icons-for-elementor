@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "@heroicons/react": "^2.2.0",
+    "@phosphor-icons/core": "^2.1.1",
     "@tabler/icons": "^3.45.0",
     "lucide-static": "^0.468.0"
   },

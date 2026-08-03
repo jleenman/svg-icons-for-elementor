@@ -331,6 +331,83 @@ for (const name of tablerIconNames) {
 
 await writeFile(join(buildDir, 'tabler-icons.css'), `${tablerPreviewLines.join('\n')}\n`, 'utf8');
 
+const phosphorPackage = JSON.parse(await readFile(join(root, 'node_modules/@phosphor-icons/core/package.json'), 'utf8'));
+const phosphorIconsDirectory = join(root, 'node_modules/@phosphor-icons/core/assets/regular');
+const phosphorFiles = (await readdir(phosphorIconsDirectory))
+  .filter((file) => file.endsWith('.svg'))
+  .sort((a, b) => a.localeCompare(b));
+const phosphorIcons = {};
+
+for (const file of phosphorFiles) {
+  const name = file.replace(/\.svg$/, '');
+  const svg = normalizeSvg(await readFile(join(phosphorIconsDirectory, file), 'utf8'));
+
+  if (!svg.includes('viewBox="0 0 256 256"')) {
+    throw new Error(`${file} does not use the 256px Phosphor viewBox.`);
+  }
+
+  if (!svg.includes('fill="currentColor"')) {
+    throw new Error(`${file} does not use currentColor.`);
+  }
+
+  phosphorIcons[name] = { name, svg };
+}
+
+const phosphorIconNames = Object.keys(phosphorIcons);
+await writeFile(join(buildDir, 'phosphor-icons.json'), `${JSON.stringify({ icons: phosphorIconNames }, null, 2)}\n`, 'utf8');
+
+const phosphorManifestLines = [
+  '<?php',
+  '/**',
+  ' * Generated Phosphor icon manifest.',
+  ' *',
+  ' * @package SvgIconsForElementor',
+  ' */',
+  '',
+  'return array(',
+  `\t'version' => ${phpString(phosphorPackage.version)},`,
+  "\t'icons'   => array(",
+];
+
+for (const name of phosphorIconNames) {
+  phosphorManifestLines.push(`\t\t${phpString(name)} => array(`);
+  phosphorManifestLines.push(`\t\t\t'name' => ${phpString(name)},`);
+  phosphorManifestLines.push(`\t\t\t'svg'  => ${phpString(phosphorIcons[name].svg)},`);
+  phosphorManifestLines.push('\t\t),');
+}
+
+phosphorManifestLines.push('\t),');
+phosphorManifestLines.push(');');
+phosphorManifestLines.push('');
+await writeFile(join(buildDir, 'phosphor-icons.php'), phosphorManifestLines.join('\n'), 'utf8');
+
+const phosphorPreviewLines = [
+  '/* Generated Phosphor editor icon previews. */',
+  '.elementor-icons-manager i[class*=" phosphor-"],',
+  '.elementor-icons-manager i[class^="phosphor-"],',
+  '.elementor-panel i[class*=" phosphor-"],',
+  '.elementor-panel i[class^="phosphor-"] {',
+  '  display: inline-block;',
+  '  width: 1em;',
+  '  height: 1em;',
+  '}',
+  '.elementor-icons-manager i[class*=" phosphor-"]::before,',
+  '.elementor-icons-manager i[class^="phosphor-"]::before,',
+  '.elementor-panel i[class*=" phosphor-"]::before,',
+  '.elementor-panel i[class^="phosphor-"]::before {',
+  '  content: "";',
+  '}',
+];
+
+for (const name of phosphorIconNames) {
+  const iconUrl = cssDataUrl(phosphorIcons[name].svg);
+  phosphorPreviewLines.push(`i.phosphor-${name} { display: inline-block; width: 1em; height: 1em; background-color: currentColor; -webkit-mask: ${iconUrl} no-repeat center / contain; mask: ${iconUrl} no-repeat center / contain; }`);
+  phosphorPreviewLines.push(`i.phosphor-${name}::before { content: ""; }`);
+}
+
+await writeFile(join(buildDir, 'phosphor-icons.css'), `${phosphorPreviewLines.join('\n')}\n`, 'utf8');
+
 console.log(`Generated ${files.length} Lucide icons from lucide-static ${packageJson.version}.`);
 console.log(`Generated ${heroiconsOutlineCount} Heroicons outline and ${heroiconsSolidCount} Heroicons solid icons from @heroicons/react ${heroiconsPackage.version}.`);
 console.log(`Generated ${tablerIconNames.length} Tabler icons from @tabler/icons ${tablerPackage.version}.`);
+console.log(`Generated ${phosphorIconNames.length} Phosphor regular icons from @phosphor-icons/core ${phosphorPackage.version}.`);

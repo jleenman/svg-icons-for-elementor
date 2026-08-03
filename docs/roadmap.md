@@ -23,8 +23,8 @@ SVG Icons for Elementor is the native SVG icon toolkit for Elementor. This publi
 
 ## v1.3 - Phosphor
 
-- Add Phosphor icons.
-- Evaluate style and weight variants.
+- Phosphor regular icons are bundled as a local Elementor Icon Picker tab.
+- Evaluate additional style and weight variants separately.
 
 ## v1.4 - Carbon
 

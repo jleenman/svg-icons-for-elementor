@@ -2,7 +2,7 @@
 
 The native SVG icon toolkit for Elementor.
 
-SVG Icons for Elementor brings modern SVG icon libraries into Elementor's native Icon Picker. Bundled libraries are **Lucide**, **Heroicons**, and **Tabler**, generated from their official npm packages and rendered as safe inline SVG.
+SVG Icons for Elementor brings modern SVG icon libraries into Elementor's native Icon Picker. Bundled libraries are **Lucide**, **Heroicons**, **Tabler**, and **Phosphor**, generated from their official npm packages and rendered as safe inline SVG.
 
 Plugin by [Jonathan Leenman](https://www.linkedin.com/in/jonathan-leenman-9616116/) at [Vassal](https://www.vassal.nl).
 
@@ -47,8 +47,8 @@ Open **Settings > SVG Icons** to verify plugin status, available libraries, icon
 1. Open a page in the Elementor editor.
 2. Add or edit a widget that uses Elementor's Icon control, such as Icon, Button, or Icon Box.
 3. Open the Icon Library.
-4. Select the **Lucide**, **Heroicons Outline**, **Heroicons Solid**, or **Tabler** tab.
-5. Search for names such as `arrow-right`, `database`, `academic-cap`, `accessible`, or `sparkles`.
+4. Select the **Lucide**, **Heroicons Outline**, **Heroicons Solid**, **Tabler**, or **Phosphor** tab.
+5. Search for names such as `arrow-right`, `database`, `academic-cap`, `accessible`, `airplane`, or `sparkles`.
 
 Selected Lucide icons use Elementor's normal icon-control value format:
 
@@ -77,6 +77,15 @@ Tabler uses its own outline tab and Elementor value format:
 }
 ```
 
+Phosphor uses its regular icon set and Elementor value format:
+
+```json
+{
+  "value": "phosphor-airplane",
+  "library": "phosphor"
+}
+```
+
 ## Architecture
 
 Users see SVG icon libraries in Elementor. Internally, the plugin uses a provider engine so future icon libraries can be added without rewriting the Elementor integration:
@@ -90,6 +99,7 @@ Users see SVG icon libraries in Elementor. Internally, the plugin uses a provide
 - `LucideProvider` and `LucideRenderer` implement the Lucide library.
 - `HeroiconsOutlineProvider`, `HeroiconsSolidProvider`, and `HeroiconsRenderer` implement Heroicons' two bundled variants.
 - `TablerProvider` and `TablerRenderer` implement the Tabler outline library.
+- `PhosphorProvider` and `PhosphorRenderer` implement the Phosphor regular library.
 
 Future libraries can be added without changing Elementor rendering code. See [docs/provider-development.md](docs/provider-development.md).
 
@@ -100,7 +110,7 @@ Security and output rules:
 - only keys present in a generated provider manifest can render;
 - arbitrary SVG or HTML from user input is never rendered;
 - manifest SVG is sanitized before output;
-- Lucide, Heroicons Outline, and Tabler SVG use `stroke="currentColor"`; Heroicons Solid SVG uses `fill="currentColor"`;
+- Lucide, Heroicons Outline, and Tabler SVG use `stroke="currentColor"`; Heroicons Solid and Phosphor SVG use `fill="currentColor"`;
 - Lucide SVG keeps `fill="none"`, `stroke-linecap="round"`, and `stroke-linejoin="round"`;
 - width and height attributes are removed so Elementor/CSS sizing can control size;
 - inline outline-safe styles protect first render from theme CSS that fills generic `svg` or `path` elements;
@@ -181,7 +191,7 @@ Generated Lucide files:
 
 Generated Heroicons files use the equivalent `build/heroicons-outline-icons.*` and `build/heroicons-solid-icons.*` names.
 
-Generated Tabler files use `build/tabler-icons.*` names.
+Generated Tabler files use `build/tabler-icons.*` names. Generated Phosphor files use `build/phosphor-icons.*` names.
 
 ## Debugging SVG Icon Rendering
 
@@ -208,4 +218,4 @@ Release builds are tag-based. WordPress.org publication is intentionally manual 
 
 GPL-2.0-or-later.
 
-Lucide icon assets are provided by the Lucide project through `lucide-static`, Heroicons assets are generated from `@heroicons/react`, and Tabler assets are generated from `@tabler/icons`; all remain subject to their upstream licenses. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Lucide icon assets are provided by the Lucide project through `lucide-static`, Heroicons assets are generated from `@heroicons/react`, Tabler assets are generated from `@tabler/icons`, and Phosphor assets are generated from `@phosphor-icons/core`; all remain subject to their upstream licenses. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

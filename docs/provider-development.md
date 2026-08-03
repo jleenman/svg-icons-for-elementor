@@ -19,6 +19,7 @@ This document is for contributors and maintainers. User-facing copy should talk 
 - `HeroiconsOutlineProvider` and `HeroiconsSolidProvider`: Heroicons tabs with explicit visual variants.
 - `HeroiconsRenderer`: Heroicons rendering config that preserves outline strokes or solid fills.
 - `TablerProvider` and `TablerRenderer`: Tabler outline metadata and rendering config.
+- `PhosphorProvider` and `PhosphorRenderer`: Phosphor regular metadata and solid-fill rendering config.
 
 ## Provider Manifest Contract
 
@@ -66,7 +67,7 @@ And an Elementor search JSON file:
 | Lucide | ISC | Stroke outline, currentColor | Excellent | Current provider. Stroke width controls map cleanly. |
 | Heroicons | MIT | Outline and solid variants | Excellent | Needs variant handling. |
 | Tabler | MIT | Stroke outline | Excellent | Similar to Lucide; large set. |
-| Phosphor | MIT | Multiple weights/fill styles | Good | Needs weight/style controls. |
+| Phosphor | MIT | Regular filled SVGs | Excellent | Current provider; regular tab first, other weights remain future work. |
 | Remix | Apache-2.0 | Line and fill variants | Good | Needs variant tabs or filters. |
 | Carbon | Apache-2.0 | Mostly filled UI symbols | Good | IBM design-system semantics; review naming/categories. |
 | Fluent | MIT | Filled/regular variants | Good | Large package; needs lazy loading strategy. |

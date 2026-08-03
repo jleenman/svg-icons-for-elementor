@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Adds Phosphor regular v2.1.1 as a local **Phosphor** Elementor Icon Picker tab with versioned PHP manifest, picker JSON, and scoped local preview CSS generated from the official `@phosphor-icons/core` package.
+- Adds safe Phosphor renderer normalization and Elementor value support for its upstream `256 × 256` `currentColor` SVGs; Phosphor intentionally remains without outline-only stroke controls.
 - Adds Tabler v3.45.0 as a local **Tabler** Elementor Icon Picker tab with versioned PHP manifest, picker JSON, and scoped local preview CSS generated from the official `@tabler/icons` package.
 - Adds safe Tabler renderer normalization, Elementor value support, and compatible Stroke width and Absolute stroke width controls with the upstream `2px` default.
 - Preserves intentional filled detail paths inside outline SVG providers while retaining the safe `currentColor` outline rendering model.
