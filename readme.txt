@@ -8,7 +8,7 @@ Stable tag: 0.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-The native SVG icon toolkit for Elementor. Adds modern inline SVG icon libraries to Elementor's Icon Picker, including Lucide, Heroicons, Tabler, and Phosphor.
+The native SVG icon toolkit for Elementor. Adds modern inline SVG icon libraries to Elementor's Icon Picker, including Lucide, Heroicons, Tabler, Phosphor, and Carbon.
 
 == Description ==
 
@@ -22,6 +22,7 @@ Current provider:
 * Heroicons Outline and Heroicons Solid, generated locally from @heroicons/react.
 * Tabler, generated locally from @tabler/icons.
 * Phosphor regular, generated locally from @phosphor-icons/core.
+* Carbon, generated locally from @carbon/icons.
 
 Features:
 
@@ -61,7 +62,7 @@ No. Renderers only render keys that exist in generated provider manifests.
 
 = Which icon providers are included? =
 
-Bundled providers are Lucide, Heroicons Outline, Heroicons Solid, Tabler, and Phosphor. The architecture is designed for future providers such as Remix, Carbon, Fluent, Feather, and Radix.
+Bundled providers are Lucide, Heroicons Outline, Heroicons Solid, Tabler, Phosphor, and Carbon. The architecture is designed for future providers such as Remix, Fluent, Feather, and Radix.
 
 = How do I change outline icon stroke width? =
 

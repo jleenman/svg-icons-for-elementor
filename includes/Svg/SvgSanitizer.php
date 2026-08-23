@@ -20,7 +20,7 @@ final class SvgSanitizer {
 	public function sanitize_manifest_svg( string $svg, string $rendering_mode = 'outline' ): string {
 		$before = $this->summarize_svg_attributes( $svg );
 
-		if ( ! preg_match( '/^<svg\b[^>]*viewBox="0 0 (?:24 24|256 256)"[^>]*>.*<\/svg>$/s', $svg ) ) {
+		if ( ! preg_match( '/^<svg\b[^>]*viewBox="0 0 (?:24 24|32 32|256 256)"[^>]*>.*<\/svg>$/s', $svg ) ) {
 			$this->last_diagnostics = array(
 				'sanitize_before' => $before,
 				'sanitize_after'  => array(),

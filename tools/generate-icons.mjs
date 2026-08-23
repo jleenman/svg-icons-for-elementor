@@ -407,7 +407,114 @@ for (const name of phosphorIconNames) {
 
 await writeFile(join(buildDir, 'phosphor-icons.css'), `${phosphorPreviewLines.join('\n')}\n`, 'utf8');
 
+const carbonPackage = JSON.parse(await readFile(join(root, 'node_modules/@carbon/icons/package.json'), 'utf8'));
+const carbonMetadata = JSON.parse(await readFile(join(root, 'node_modules/@carbon/icons/metadata.json'), 'utf8'));
+const carbonSafeTags = new Set(['svg', 'path', 'circle', 'rect']);
+const carbonSafeAttributes = new Set(['xmlns', 'viewBox', 'fill', 'fill-rule', 'd', 'cx', 'cy', 'r', 'rx', 'width', 'height', 'x', 'y', 'opacity', 'transform', 'data-icon-path']);
+
+function carbonName(name) {
+  return name.toLowerCase();
+}
+
+function renderCarbonElement(element) {
+  if (!element || !carbonSafeTags.has(element.tagName)) {
+    throw new Error('Carbon icon contains an unsupported SVG element.');
+  }
+
+  const attributes = Object.entries(element.attributes || {})
+    .filter(([name]) => carbonSafeAttributes.has(name))
+    .map(([name, value]) => `${name}="${escapeAttribute(value)}"`)
+    .join(' ');
+  const children = (element.children || []).map(renderCarbonElement).join('');
+
+  return `<${element.tagName}${attributes ? ` ${attributes}` : ''}>${children}</${element.tagName}>`;
+}
+
+const carbonIcons = {};
+const skippedCarbonIcons = [];
+
+for (const icon of carbonMetadata.icons) {
+  const size32 = icon.moduleInfo?.sizes?.find((size) => size.size === 32);
+
+  if (!size32) {
+    skippedCarbonIcons.push(icon.name);
+    continue;
+  }
+
+  try {
+    const svg = normalizeSvg(renderCarbonElement(size32.ast));
+    const name = carbonName(icon.name);
+
+    if (!/^[a-z0-9]+(?:--?[a-z0-9]+)*$/.test(name)) {
+      throw new Error('Carbon icon name is not compatible with Elementor classes.');
+    }
+
+    if (!svg.includes('viewBox="0 0 32 32"')) {
+      throw new Error('Carbon icon does not use the 32px viewBox.');
+    }
+
+    carbonIcons[name] = { name, svg };
+  } catch {
+    skippedCarbonIcons.push(icon.name);
+  }
+}
+
+const carbonIconNames = Object.keys(carbonIcons).sort((a, b) => a.localeCompare(b));
+await writeFile(join(buildDir, 'carbon-icons.json'), `${JSON.stringify({ icons: carbonIconNames }, null, 2)}\n`, 'utf8');
+
+const carbonManifestLines = [
+  '<?php',
+  '/**',
+  ' * Generated Carbon icon manifest.',
+  ' *',
+  ' * @package SvgIconsForElementor',
+  ' */',
+  '',
+  'return array(',
+  `\t'version' => ${phpString(carbonPackage.version)},`,
+  "\t'icons'   => array(",
+];
+
+for (const name of carbonIconNames) {
+  carbonManifestLines.push(`\t\t${phpString(name)} => array(`);
+  carbonManifestLines.push(`\t\t\t'name' => ${phpString(name)},`);
+  carbonManifestLines.push(`\t\t\t'svg'  => ${phpString(carbonIcons[name].svg)},`);
+  carbonManifestLines.push('\t\t),');
+}
+
+carbonManifestLines.push('\t),');
+carbonManifestLines.push(');');
+carbonManifestLines.push('');
+await writeFile(join(buildDir, 'carbon-icons.php'), carbonManifestLines.join('\n'), 'utf8');
+
+const carbonPreviewLines = [
+  '/* Generated Carbon editor icon previews. */',
+  '.elementor-icons-manager i[class*=" carbon-"],',
+  '.elementor-icons-manager i[class^="carbon-"],',
+  '.elementor-panel i[class*=" carbon-"],',
+  '.elementor-panel i[class^="carbon-"] {',
+  '  display: inline-block;',
+  '  width: 1em;',
+  '  height: 1em;',
+  '}',
+  '.elementor-icons-manager i[class*=" carbon-"]::before,',
+  '.elementor-icons-manager i[class^="carbon-"]::before,',
+  '.elementor-panel i[class*=" carbon-"]::before,',
+  '.elementor-panel i[class^="carbon-"]::before {',
+  '  content: "";',
+  '}',
+];
+
+for (const name of carbonIconNames) {
+  const iconUrl = cssDataUrl(carbonIcons[name].svg);
+  carbonPreviewLines.push(`i.carbon-${name} { display: inline-block; width: 1em; height: 1em; background-color: currentColor; -webkit-mask: ${iconUrl} no-repeat center / contain; mask: ${iconUrl} no-repeat center / contain; }`);
+  carbonPreviewLines.push(`i.carbon-${name}::before { content: ""; }`);
+}
+
+await writeFile(join(buildDir, 'carbon-icons.css'), `${carbonPreviewLines.join('\n')}\n`, 'utf8');
+
 console.log(`Generated ${files.length} Lucide icons from lucide-static ${packageJson.version}.`);
 console.log(`Generated ${heroiconsOutlineCount} Heroicons outline and ${heroiconsSolidCount} Heroicons solid icons from @heroicons/react ${heroiconsPackage.version}.`);
 console.log(`Generated ${tablerIconNames.length} Tabler icons from @tabler/icons ${tablerPackage.version}.`);
 console.log(`Generated ${phosphorIconNames.length} Phosphor regular icons from @phosphor-icons/core ${phosphorPackage.version}.`);
+console.log(`Generated ${carbonIconNames.length} Carbon icons from @carbon/icons ${carbonPackage.version}; skipped ${skippedCarbonIcons.length} unsupported or non-32px source icons.`);

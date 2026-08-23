@@ -9,6 +9,7 @@ namespace SvgIconsForElementor;
 
 use SvgIconsForElementor\Admin\Admin_Page;
 use SvgIconsForElementor\Elementor\ElementorIconLibraryRegistrar;
+use SvgIconsForElementor\Providers\Carbon\CarbonProvider;
 use SvgIconsForElementor\Providers\Heroicons\HeroiconsOutlineProvider;
 use SvgIconsForElementor\Providers\Heroicons\HeroiconsSolidProvider;
 use SvgIconsForElementor\Providers\Lucide\LucideProvider;
@@ -44,6 +45,7 @@ final class Plugin {
 		$this->providers->register( new HeroiconsSolidProvider() );
 		$this->providers->register( new TablerProvider() );
 		$this->providers->register( new PhosphorProvider() );
+		$this->providers->register( new CarbonProvider() );
 
 		$this->icons      = new ElementorIconLibraryRegistrar( $this->providers );
 		$this->admin_page = new Admin_Page( $this->providers );

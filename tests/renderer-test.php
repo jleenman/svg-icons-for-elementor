@@ -20,6 +20,8 @@ require dirname( __DIR__ ) . '/includes/Providers/Tabler/TablerRenderer.php';
 require dirname( __DIR__ ) . '/includes/Providers/Tabler/TablerProvider.php';
 require dirname( __DIR__ ) . '/includes/Providers/Phosphor/PhosphorRenderer.php';
 require dirname( __DIR__ ) . '/includes/Providers/Phosphor/PhosphorProvider.php';
+require dirname( __DIR__ ) . '/includes/Providers/Carbon/CarbonRenderer.php';
+require dirname( __DIR__ ) . '/includes/Providers/Carbon/CarbonProvider.php';
 require dirname( __DIR__ ) . '/includes/Registry/ProviderRegistry.php';
 require dirname( __DIR__ ) . '/includes/Elementor/ElementorIconLibraryRegistrar.php';
 
@@ -33,6 +35,8 @@ use SvgIconsForElementor\Providers\Tabler\TablerProvider;
 use SvgIconsForElementor\Providers\Tabler\TablerRenderer;
 use SvgIconsForElementor\Providers\Phosphor\PhosphorProvider;
 use SvgIconsForElementor\Providers\Phosphor\PhosphorRenderer;
+use SvgIconsForElementor\Providers\Carbon\CarbonProvider;
+use SvgIconsForElementor\Providers\Carbon\CarbonRenderer;
 use SvgIconsForElementor\Registry\ProviderRegistry;
 
 class SvgIconsForElementorTestControlsManager {
@@ -319,6 +323,45 @@ $phosphor_preview_css = file_get_contents( dirname( __DIR__ ) . '/build/phosphor
 assert_true( false !== $phosphor_preview_css, 'Phosphor preview CSS is readable.' );
 assert_true( str_contains( $phosphor_preview_css, 'i.phosphor-airplane {' ), 'Phosphor preview CSS targets known picker classes.' );
 assert_true( ! str_contains( $phosphor_preview_css, "\n.phosphor-airplane {" ), 'Phosphor preview CSS does not globally mask SVG elements.' );
+
+$carbon_manifest = array(
+	'version' => '0.0.0-test',
+	'icons'   => array(
+		'add' => array(
+			'name' => 'add',
+			'svg'  => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="currentColor"><path d="M17 15V8h-2v7H8v2h7v7h2v-7h7v-2z"/></svg>',
+		),
+	),
+);
+$carbon_renderer = new CarbonRenderer( $carbon_manifest );
+$carbon_output   = $carbon_renderer->render( 'carbon-add' );
+assert_true( str_contains( $carbon_output, 'svg-icons-provider-carbon' ), 'Carbon output includes its provider class.' );
+assert_true( str_contains( $carbon_output, 'viewBox="0 0 32 32"' ), 'Carbon output preserves its upstream 32px viewBox.' );
+assert_true( str_contains( $carbon_output, 'fill="currentColor"' ), 'Carbon output keeps currentColor fill.' );
+assert_true( str_contains( $carbon_output, 'style="fill: currentColor;"' ), 'Carbon output applies solid-fill-safe styles.' );
+assert_same( '', $carbon_renderer->render( '<svg onload=alert(1)>' ), 'Carbon does not render user supplied SVG keys.' );
+
+$generated_carbon_manifest = require dirname( __DIR__ ) . '/build/carbon-icons.php';
+assert_true( isset( $generated_carbon_manifest['icons']['add'] ), 'Carbon manifest includes add.' );
+assert_true( str_contains( $generated_carbon_manifest['icons']['add']['svg'], 'viewBox="0 0 32 32"' ), 'Carbon manifest uses the 32px viewBox.' );
+assert_true( str_contains( $generated_carbon_manifest['icons']['add']['svg'], 'fill="currentColor"' ), 'Carbon manifest uses currentColor fill.' );
+
+$registry->register( new CarbonProvider() );
+assert_true( null !== $registry->get( 'carbon' ), 'Registry resolves the Carbon provider.' );
+assert_true( ! $registry->supports_style_controls( 'carbon' ), 'Carbon does not expose inappropriate outline style controls.' );
+
+$carbon_callback_output = $manager->render_elementor_icon(
+	array(
+		'value'   => 'carbon-add',
+		'library' => 'carbon',
+	)
+);
+assert_true( str_contains( $carbon_callback_output, 'svg-icons-provider-carbon' ), 'Elementor value format resolves Carbon icons.' );
+
+$carbon_preview_css = file_get_contents( dirname( __DIR__ ) . '/build/carbon-icons.css' );
+assert_true( false !== $carbon_preview_css, 'Carbon preview CSS is readable.' );
+assert_true( str_contains( $carbon_preview_css, 'i.carbon-add {' ), 'Carbon preview CSS targets known picker classes.' );
+assert_true( ! str_contains( $carbon_preview_css, "\n.carbon-add {" ), 'Carbon preview CSS does not globally mask SVG elements.' );
 
 function assert_true( bool $condition, string $message ): void {
 	if ( ! $condition ) {

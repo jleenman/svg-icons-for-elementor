@@ -20,6 +20,7 @@ This document is for contributors and maintainers. User-facing copy should talk 
 - `HeroiconsRenderer`: Heroicons rendering config that preserves outline strokes or solid fills.
 - `TablerProvider` and `TablerRenderer`: Tabler outline metadata and rendering config.
 - `PhosphorProvider` and `PhosphorRenderer`: Phosphor regular metadata and solid-fill rendering config.
+- `CarbonProvider` and `CarbonRenderer`: Carbon metadata and solid-fill rendering config for the supported 32px source assets.
 
 ## Provider Manifest Contract
 
@@ -69,7 +70,7 @@ And an Elementor search JSON file:
 | Tabler | MIT | Stroke outline | Excellent | Similar to Lucide; large set. |
 | Phosphor | MIT | Regular filled SVGs | Excellent | Current provider; regular tab first, other weights remain future work. |
 | Remix | Apache-2.0 | Line and fill variants | Good | Needs variant tabs or filters. |
-| Carbon | Apache-2.0 | Mostly filled UI symbols | Good | IBM design-system semantics; review naming/categories. |
+| Carbon | Apache-2.0 | Mostly filled UI symbols | Good | Current provider; supported 32px filled source assets use a local manifest. |
 | Fluent | MIT | Filled/regular variants | Good | Large package; needs lazy loading strategy. |
 | Feather | MIT | Stroke outline | Good | Smaller, overlaps with Lucide heritage. |
 | Radix | MIT | UI-focused SVG icons | Good | Smaller set, good for interface use. |

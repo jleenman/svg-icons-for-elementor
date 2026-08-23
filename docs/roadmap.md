@@ -28,8 +28,8 @@ SVG Icons for Elementor is the native SVG icon toolkit for Elementor. This publi
 
 ## v1.4 - Carbon
 
-- Add Carbon icons.
-- Review filled icon behavior and search naming.
+- Carbon icons are bundled as a local Elementor Icon Picker tab.
+- Filled icon behavior and normalized search names are reviewed through the generated manifest.
 
 ## v1.5 - Fluent
 

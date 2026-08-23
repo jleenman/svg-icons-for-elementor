@@ -11,6 +11,7 @@
     "ci": "npm run build && npm run lint:php && npm run test && npm run zip"
   },
   "devDependencies": {
+    "@carbon/icons": "^11.86.0",
     "@heroicons/react": "^2.2.0",
     "@phosphor-icons/core": "^2.1.1",
     "@tabler/icons": "^3.45.0",
