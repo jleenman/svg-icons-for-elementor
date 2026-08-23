@@ -12,24 +12,24 @@ SVG Icons for Elementor is the native SVG icon toolkit for Elementor. This publi
 
 ## v1.1 - Heroicons
 
-- Add Heroicons as an additional SVG icon library.
-- Evaluate outline and solid variants in Elementor's picker experience.
+- Heroicons is bundled as separate Outline and Solid Elementor tabs.
+- Keep both variants local and render them as safe inline SVG.
 
 ## v1.2 - Tabler
 
-- Add Tabler icons.
-- Reuse compatible outline styling controls where appropriate.
-- Monitor editor preview and manifest size.
+- Tabler is bundled as a local Elementor Icon Picker tab.
+- It reuses compatible outline styling controls and preserves intentional filled details.
+- Monitor editor preview and manifest size as the provider set grows.
 
 ## v1.3 - Phosphor
 
-- Add Phosphor icons.
-- Evaluate style and weight variants.
+- Phosphor regular icons are bundled as a local Elementor Icon Picker tab.
+- Evaluate additional style and weight variants separately.
 
 ## v1.4 - Carbon
 
-- Add Carbon icons.
-- Review filled icon behavior and search naming.
+- Carbon icons are bundled as a local Elementor Icon Picker tab.
+- Filled icon behavior and normalized search names are reviewed through the generated manifest.
 
 ## v1.5 - Fluent
 
